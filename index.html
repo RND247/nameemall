@@ -713,6 +713,8 @@ body[class*="skin-fx-"] { overflow-x: clip; }
 .ach-card .ach-icon { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg-card); filter: grayscale(1); opacity: 0.5; flex-shrink: 0; overflow: hidden; }
 .ach-img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; }
 .ach-img.ach-badge { width: 36px; height: 36px; image-rendering: auto; }
+.ach-img.ach-emoji { display: inline-flex; align-items: center; justify-content: center; font-size: 2rem; line-height: 1; }
+.ach-toast-icon .ach-img.ach-emoji { font-size: 1.5rem; }
 .ach-card.unlocked .ach-icon { background: radial-gradient(circle, rgba(247,208,44,0.25), transparent 70%); }
 .ach-card.unlocked { border-color: rgba(247,208,44,0.55); background: linear-gradient(135deg, rgba(247,208,44,0.08), var(--bg2)); }
 .ach-card.unlocked .ach-icon { filter: none; opacity: 1; }
@@ -1058,6 +1060,35 @@ body.light .card.unrevealed .poke-sprite { filter: brightness(0) drop-shadow(0 0
 .shadows-on .card.unrevealed .poke-placeholder { display: none; }
 .shadows-on .card.unrevealed .poke-sprite { opacity: 0.4; }
 body.light .shadows-on .card.unrevealed .poke-sprite { opacity: 0.25; }
+
+/* Easy (or the First Letter hint): each hidden card shows the first letter of its name */
+.card .poke-letter { display: none; }
+body[data-tab="pokemon"] .letters-on .card.unrevealed .poke-letter { display: block; font-size: 0.95rem; font-weight: 800; line-height: 1; margin-top: 2px; color: var(--text); opacity: 0.85; }
+body[data-tab="pokemon"] .letters-on.shadows-on .card.unrevealed .poke-letter { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; }
+
+/* Difficulty picker (Full Pokédex) */
+body.diff-picking #btn-give-up, body.diff-picking #btn-reset, body.diff-picking #btn-pause, body.diff-picking #hint-wrap,
+body.diff-picking #quiz-wrap, body.diff-picking #btn-diff, body.diff-picking #btn-new-run, body.diff-picking .btn-sep,
+body.diff-picking #howto { display: none !important; }
+.diff-picker { max-width: 680px; }
+.multi-cards.diff-cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+@media (max-width: 480px) {
+  .diff-picker { padding-top: 20px; }
+  .multi-cards.diff-cards { gap: 10px; }
+  .diff-card { padding: 14px 10px; }
+  .diff-card .mc-desc { font-size: 0.74rem; }
+}
+.diff-card .mc-icon { font-size: 1.7rem; }
+.diff-card.dc-custom { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; padding: 16px; text-align: left; }
+.diff-card.dc-custom .mc-text { display: flex; flex-direction: column; gap: 3px; }
+.diff-card[disabled] { opacity: 0.5; cursor: default; }
+.diff-card[disabled]:hover { border-color: var(--border); transform: none; }
+.diff-card .dc-soon { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+.diff-card .dc-resume { font-size: 0.72rem; font-weight: 700; color: #22c55e; }
+.diff-card.dc-easy:hover { border-color: #22c55e; }
+.diff-card.dc-medium:hover { border-color: #facc15; }
+.diff-card.dc-hard:hover { border-color: #ef4444; }
+.diff-btn { font-weight: 700; }
 
 .card.found .poke-placeholder { display: none; }
 .card.found .poke-sprite { filter: none; opacity: 1; position: static; }
@@ -1767,10 +1798,13 @@ body.creator .kofi-nudge { display: none !important; }
     <button class="btn danger" id="btn-give-up">Give Up</button>
     <button class="btn" id="btn-reset">Reset</button>
     <button class="btn icon-btn" id="btn-pause" title="Pause" aria-label="Pause">⏸</button>
+    <button class="btn diff-btn" id="btn-diff" title="Change difficulty" style="display:none;"></button>
     <div class="hint-wrap" id="hint-wrap">
       <button class="btn hint-btn" id="btn-hint" title="Hints (marked on your score)">💡 Hint</button>
       <div class="hint-menu" id="hint-menu">
         <div class="setting-row" id="set-hint-sil"><span class="setting-label">👤 Silhouettes</span><div class="toggle-switch" id="tog-hint-sil"></div></div>
+        <div class="setting-row" id="set-hint-letter"><span class="setting-label">🔤 First Letter</span><div class="toggle-switch" id="tog-hint-letter"></div></div>
+        <div class="setting-row" id="set-hint-type"><span class="setting-label">🎨 Type Colors</span><div class="toggle-switch" id="tog-hint-type"></div></div>
         <div class="setting-row" id="set-hint-spell"><span class="setting-label">✏️ Spelling Assistant</span><div class="toggle-switch" id="tog-hint-spell"></div></div>
         <div class="hint-menu-note">Spelling Assistant accepts names that sound right, like "firow" for Fearow. Games with hints are marked on your score.</div>
       </div>
@@ -2203,10 +2237,17 @@ const Q = (function() {
   // Full Pokédex: silhouettes are an opt-in hint, and any game played with them is marked
   let pokedexHints = !!_savedSettings.hints;
   let spellHints = !!_savedSettings.spell;
+  let letterHints = !!_savedSettings.letter;
+  let typeHints = !!_savedSettings.typehint;
   let hintsUsed = false;
-  let hintKinds = { sil: false, spell: false };
+  function noHintKinds() { return { sil: false, spell: false, letter: false, type: false }; }
+  let hintKinds = noHintKinds();
   function markHint(kind) { hintKinds[kind] = true; hintsUsed = true; }
-  function hintCode() { return (hintKinds.sil ? 's' : '') + (hintKinds.spell ? 'p' : ''); }
+  function hintCode() { return (hintKinds.sil ? 's' : '') + (hintKinds.spell ? 'p' : '') + (hintKinds.letter ? 'l' : '') + (hintKinds.type ? 't' : ''); }
+  function hintKindsFromCode(code, legacy) {
+    return { sil: code ? code.indexOf('s') >= 0 : !!legacy, spell: !!(code && code.indexOf('p') >= 0),
+             letter: !!(code && code.indexOf('l') >= 0), type: !!(code && code.indexOf('t') >= 0) };
+  }
   let cycleFormsEnabled = _savedSettings.cycle !== undefined ? _savedSettings.cycle : true;
   let cycleFormsInterval = null;
   let autoScrollEnabled = _savedSettings.scroll !== undefined ? _savedSettings.scroll : true;
@@ -2219,6 +2260,21 @@ const Q = (function() {
   // default "Full Pokédex" stays the 1025 official Pokémon of Gens 1-9.
   var MAX_GEN = 10;
   let selectedGens = new Set(_savedSettings.gens && _savedSettings.gens.length ? _savedSettings.gens : [1,2,3,4,5,6,7,8,9]);
+  // ── Difficulty (Full Pokédex) ──
+  // Easy, Medium and Hard are fixed presets over all 1025 Pokémon of Gens 1-9; the Customized Game keeps
+  // every option (generations, themed quizzes, order, each hint). null = not chosen yet, so the picker shows.
+  // Each difficulty has its own save slot, so a run on one waits while you play another.
+  var DIFFS = {
+    easy:   { icon: '🟢', label: 'Easy',   sil: true,  letter: true,  type: true },
+    medium: { icon: '🟡', label: 'Medium', sil: true,  letter: false, type: false },
+    hard:   { icon: '🔴', label: 'Hard',   sil: false, letter: false, type: false }
+  };
+  var DIFF_CUSTOM = { icon: '⚙️', label: 'Custom' };
+  function diffInfo(df) { return DIFFS[df] || (df === 'custom' ? DIFF_CUSTOM : null); }
+  let difficulty = null;
+  var lastDiff = diffInfo(_savedSettings.diff) ? _savedSettings.diff : null;
+  // The Customized Game's own choices, kept while a preset difficulty is played
+  var customSaved = { hints: pokedexHints, spell: spellHints, letter: letterHints, typehint: typeHints, order: orderMode, gens: Array.from(selectedGens) };
   // Landing-page presets (?gens=1,2 and ?hint=1) apply to this visit only: they don't change
   // saved settings, and a gens preset plays in its own save slot so full-Pokédex progress is kept
   var _savedGensArr = Array.from(selectedGens), _savedHints = pokedexHints;
@@ -2237,8 +2293,50 @@ const Q = (function() {
       if (th && /^[a-z-]{2,30}$/.test(th)) themePreset = th;
     } catch(e) {}
   })();
+  // Where a difficulty comes from on load: ?mode=easy|medium|hard|custom, a landing-page preset
+  // (?gens / ?theme = Customized Game, ?hint=1 alone = Medium), or the run you left last time.
+  function diffSlotKey(df) { return 'langquiz_pokemon' + (df && df !== 'custom' ? '_' + df : ''); }
+  function diffSlotRun(df) {
+    try { var d = JSON.parse(localStorage.getItem(diffSlotKey(df))); return d && d.f && d.f.length ? d : null; } catch(e) { return null; }
+  }
+  (function() {
+    var m = null;
+    try { m = new URLSearchParams(location.search).get('mode'); } catch(e) {}
+    if (diffInfo(m)) {
+      difficulty = m;
+      try { var u = new URL(location.href); u.searchParams.delete('mode'); history.replaceState({}, '', u.pathname + u.search + u.hash); } catch(e) {}
+    }
+    else if (themePreset || gensPreset) difficulty = 'custom';
+    else if (hintPreset) difficulty = 'medium';
+    else if (lastDiff && diffSlotRun(lastDiff)) difficulty = lastDiff;
+    // A run saved before difficulties existed carries on as a Customized Game, with the same options
+    else if (!lastDiff && diffSlotRun('custom')) difficulty = 'custom';
+    if (difficulty) applyDifficulty(difficulty);
+  })();
+  // Sets the board options for a difficulty (state only; syncDiffUI updates the page)
+  function applyDifficulty(df) {
+    difficulty = df;
+    lastDiff = df;
+    var allGens = [1,2,3,4,5,6,7,8,9];
+    var setGens = function(list) { selectedGens.clear(); list.forEach(function(g) { selectedGens.add(g); }); };
+    if (df === 'custom') {
+      if (!gensPreset && !themePreset) setGens(customSaved.gens && customSaved.gens.length ? customSaved.gens : allGens);
+      if (!hintPreset) pokedexHints = !!customSaved.hints;
+      spellHints = !!customSaved.spell; letterHints = !!customSaved.letter; typeHints = !!customSaved.typehint;
+      orderMode = customSaved.order || 'dex-gens';
+    } else {
+      var p = DIFFS[df];
+      setGens(allGens);
+      orderMode = 'dex-gens';
+      pokedexHints = p.sil; letterHints = p.letter; typeHints = p.type; spellHints = false;
+    }
+  }
   function saveSettings() {
-    localStorage.setItem('namemall_settings', JSON.stringify({ sound: soundEnabled, shadows: shadowsEnabled, hints: hintPreset ? _savedHints : pokedexHints, spell: spellHints, cycle: cycleFormsEnabled, scroll: autoScrollEnabled, typebg: typeBgEnabled, hover: hoverEnabled, spot: spotlightEnabled, bigpop: bigPopEnabled, order: orderMode, gens: gensPreset ? _savedGensArr : Array.from(selectedGens) }));
+    if (difficulty === 'custom') {
+      customSaved = { hints: hintPreset ? _savedHints : pokedexHints, spell: spellHints, letter: letterHints, typehint: typeHints,
+                      order: orderMode, gens: gensPreset ? _savedGensArr : Array.from(selectedGens) };
+    }
+    localStorage.setItem('namemall_settings', JSON.stringify({ sound: soundEnabled, shadows: shadowsEnabled, hints: customSaved.hints, spell: customSaved.spell, letter: customSaved.letter, typehint: customSaved.typehint, cycle: cycleFormsEnabled, scroll: autoScrollEnabled, typebg: typeBgEnabled, hover: hoverEnabled, spot: spotlightEnabled, bigpop: bigPopEnabled, order: customSaved.order, gens: customSaved.gens, diff: lastDiff || undefined }));
   }
 
   let keyToIndices = {};
@@ -2409,11 +2507,11 @@ const Q = (function() {
         trackPokemon('pokemon_named', matches[mi], tp);
       }
     }
-    if (currentTab === 'pokemon') { if (pokedexHints) markHint('sil'); if (spellHints) markHint('spell'); }
+    if (currentTab === 'pokemon') { if (pokedexHints) markHint('sil'); if (spellHints) markHint('spell'); if (letterHints) markHint('letter'); if (typeHints) markHint('type'); }
     clearTimeout(spellTimer);
     if (currentTab === 'pokemon' || isDailyTab) { creatorOnNamed(matches, by); if (!by) achOnNamed(matches); }
     if ((currentTab === 'pokemon' || currentTab === 'mandarin') && foundSet.size === matches.length) {
-      track('game_start', { game_mode: currentTab, order_mode: orderMode, total: items.length, theme: currentTab === 'pokemon' && themeInfo ? themeInfo.slug : undefined });
+      track('game_start', { game_mode: currentTab, order_mode: orderMode, total: items.length, theme: currentTab === 'pokemon' && themeInfo ? themeInfo.slug : undefined, difficulty: currentTab === 'pokemon' ? difficulty : undefined });
     }
     if ((currentTab === 'pokemon' || isDailyTab) && soundEnabled) playCry(items[matches[0]].id);
     if (currentTab === 'pokemon') { checkFamilyComplete(matches.map(i => items[i].id)); checkRegionComplete(); }
@@ -2587,7 +2685,7 @@ const Q = (function() {
 
   function saveToHistory(count, total, time, hints) {
     const list = loadHistory(currentTab);
-    list.unshift({ date: Date.now(), count: count, total: total, time: time, hint: hints ? 1 : undefined, hk: hints ? hintCode() : undefined });
+    list.unshift({ date: Date.now(), count: count, total: total, time: time, hint: hints ? 1 : undefined, hk: hints ? hintCode() : undefined, df: currentTab === 'pokemon' && difficulty ? difficulty : undefined });
     if (list.length > 50) list.length = 50;
     localStorage.setItem(histKey(currentTab), JSON.stringify(list));
   }
@@ -2606,7 +2704,9 @@ const Q = (function() {
       const dateStr = d.toLocaleDateString(NEA_LOCALE, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + d.toLocaleTimeString(NEA_LOCALE, { hour: '2-digit', minute: '2-digit' });
       const pct = (r.count / r.total * 100).toFixed(1);
       const cls = r.count === r.total ? 'complete' : 'partial';
-      var hintMark = r.hint ? ' <span class="sb-hint" title="' + t('Hints used') + '">💡' + ((!r.hk || r.hk.indexOf('s') >= 0) ? '👤' : '') + (r.hk && r.hk.indexOf('p') >= 0 ? '✏️' : '') + '</span>' : '';
+      var dfi = diffInfo(r.df);
+      var hintMark = (dfi ? ' <span class="sb-hint" title="' + qEsc(t(dfi.label)) + '">' + dfi.icon + '</span>' : '') +
+        (r.hint && (!dfi || r.df === 'custom') ? ' <span class="sb-hint" title="' + t('Hints used') + '">💡' + ((!r.hk || r.hk.indexOf('s') >= 0) ? '👤' : '') + (r.hk && r.hk.indexOf('l') >= 0 ? '🔤' : '') + (r.hk && r.hk.indexOf('t') >= 0 ? '🎨' : '') + (r.hk && r.hk.indexOf('p') >= 0 ? '✏️' : '') + '</span>' : '');
       html += '<div class="sb-row"><span class="sb-date">' + dateStr + '</span><span class="sb-result ' + cls + '">' + r.count + '/' + r.total + ' (' + pct + '%)' + hintMark + '</span><span class="sb-time">' + fmtTime(r.time) + '</span></div>';
     });
     $list.innerHTML = html;
@@ -2733,7 +2833,8 @@ const Q = (function() {
       c.innerHTML = '<span class="rank">#' + w.id + '</span>' +
         '<div class="poke-placeholder">?</div>' +
         '<img class="poke-sprite" src="' + w.s + '" alt="" loading="lazy" draggable="false">' +
-        '<div class="poke-name"></div><div class="poke-gen"></div>';
+        '<div class="poke-name"></div><div class="poke-gen"></div>' +
+        (currentTab === 'pokemon' ? '<div class="poke-letter" data-no-i18n>' + qEsc(firstLetter(w)) + '</div>' : '');
       c.dataset.pid = w.id;
     }
     return c;
@@ -2753,6 +2854,7 @@ const Q = (function() {
       wrap.innerHTML = '';
       wrap.classList.add('shadows-on');
       wrap.classList.add('daily-board');
+      wrap.classList.remove('letters-on');
       wrap.style.setProperty('--daily-cols', items.length <= 10 ? items.length : (items.length % 5 === 0 && items.length / 5 <= 10 ? items.length / 5 : 8));
       regionIndices = {};
       for (const idx of displayOrder) { const r = items[idx].g; (regionIndices[r] ||= []).push(idx); }
@@ -2764,6 +2866,7 @@ const Q = (function() {
       wrap.innerHTML = '';
       wrap.classList.remove('daily-board');
       wrap.classList.toggle('shadows-on', currentTab === 'pokemon' ? pokedexHints : shadowsEnabled);
+      wrap.classList.toggle('letters-on', currentTab === 'pokemon' && letterHints);
       regionIndices = {};
       for (const idx of displayOrder) { const r = items[idx].g; (regionIndices[r] ||= []).push(idx); }
       const grid = document.createElement('div');
@@ -2774,6 +2877,7 @@ const Q = (function() {
       wrap.innerHTML = '';
       wrap.classList.remove('daily-board');
       wrap.classList.toggle('shadows-on', currentTab === 'pokemon' ? pokedexHints : shadowsEnabled);
+      wrap.classList.toggle('letters-on', currentTab === 'pokemon' && letterHints);
       const groups = {};
       regionIndices = {};
       for (const idx of displayOrder) { const r = items[idx].g; (groups[r] ||= []).push(idx); }
@@ -2796,6 +2900,7 @@ const Q = (function() {
         wrap.appendChild(sec);
       }
     }
+    paintTypeHints();
     hanukkahCandles(false); // a new board starts the Hanukkah skin's menorah over
   }
 
@@ -2825,18 +2930,30 @@ const Q = (function() {
   function pokeCryUrl(id) { return 'https://cdn.jsdelivr.net/gh/PokeAPI/cries@main/cries/pokemon/latest/' + id + '.ogg'; }
   function playCry(id) { if (id > 1025) return; try { const a = new Audio(pokeCryUrl(id)); a.volume = 0.3; a.play().catch(()=>{}); } catch(e){} }
 
+  function typeFill(types, a) {
+    if (types.length === 1) return hexToRgba(TYPE_COLORS[types[0]] || '#888', a);
+    const c1 = TYPE_COLORS[types[0]] || '#888';
+    const c2 = TYPE_COLORS[types[1]] || '#888';
+    return 'linear-gradient(135deg, ' + hexToRgba(c1, a) + ' 50%, ' + hexToRgba(c2, a) + ' 50%)';
+  }
   function setTypeBg(c, types) {
     if (!typeBgEnabled) { c.style.background = ''; return; }
     if (!types || !types.length) return;
-    const a = 0.3;
-    if (types.length === 1) {
-      const col = TYPE_COLORS[types[0]] || '#888';
-      c.style.background = hexToRgba(col, a);
-    } else {
-      const c1 = TYPE_COLORS[types[0]] || '#888';
-      const c2 = TYPE_COLORS[types[1]] || '#888';
-      c.style.background = 'linear-gradient(135deg, ' + hexToRgba(c1, a) + ' 50%, ' + hexToRgba(c2, a) + ' 50%)';
-    }
+    c.style.background = typeFill(types, 0.3);
+  }
+  // Easy (or the Type Colors hint): hidden cards are tinted with their Pokémon's type(s)
+  function paintTypeHints() {
+    if (currentTab !== 'pokemon') return;
+    document.querySelectorAll('#grid-wrap .card.unrevealed').forEach(function(c) {
+      var m = c.id && c.id.match(/^c(\d+)$/), w = m && items[+m[1]];
+      if (!w) return;
+      var types = typeHints ? getTypesForCard(w, 0) : [];
+      c.style.background = types.length ? typeFill(types, 0.3) : '';
+    });
+  }
+  function firstLetter(w) {
+    var ch = Array.from(displayName(w) || '')[0] || '';
+    return ch.toLocaleUpperCase();
   }
 
   function hexToRgba(hex, alpha) {
@@ -2872,6 +2989,7 @@ const Q = (function() {
         const c = $('c' + i);
         if (c && items[i]) applyTypeBg(c, items[i]);
       });
+      paintTypeHints();
     } else if (currentTab === 'duel') {
       duelMyRevealed.forEach(i => {
         const c = $('c' + i);
@@ -3181,7 +3299,8 @@ const Q = (function() {
       time_sec: Math.floor(elapsedMs / 1000), gens: currentTab === 'pokemon' && themeInfo ? 0 : (selectedGens ? selectedGens.size : undefined),
       theme: currentTab === 'pokemon' && themeInfo ? themeInfo.slug : undefined,
       hints_used: currentTab === 'pokemon' ? hintsUsed : undefined,
-      hint_types: currentTab === 'pokemon' && hintsUsed ? hintCode() : undefined
+      hint_types: currentTab === 'pokemon' && hintsUsed ? hintCode() : undefined,
+      difficulty: currentTab === 'pokemon' ? difficulty : undefined
     });
     $('modal-title').textContent = won ? 'Incredible!' : 'Results';
     $('modal-title').className = won ? 'win' : 'lose';
@@ -3360,16 +3479,20 @@ const Q = (function() {
   // ── Save / Load ──
 
   function saveKey() {
+    if (currentTab === 'pokemon' && difficulty && difficulty !== 'custom') return diffSlotKey(difficulty);
     if (currentTab === 'pokemon' && themePreset && themeInfo) return 'langquiz_pokemon_t' + themePreset;
     return 'langquiz_' + currentTab + (currentTab === 'pokemon' && gensPreset ? '_g' + gensPreset : '');
   }
-  function save() { localStorage.setItem(saveKey(), JSON.stringify({ f: Array.from(foundSet), e: elapsedMs, o: displayOrder, g: Array.from(selectedGens), gu: givenUp || undefined, h: hintsUsed || undefined, hk: hintsUsed ? hintCode() : undefined })); }
+  function save() {
+    if (currentTab === 'pokemon' && !difficulty) return;
+    localStorage.setItem(saveKey(), JSON.stringify({ f: Array.from(foundSet), e: elapsedMs, o: displayOrder, g: Array.from(selectedGens), gu: givenUp || undefined, h: hintsUsed || undefined, hk: hintsUsed ? hintCode() : undefined, df: currentTab === 'pokemon' ? difficulty : undefined }));
+  }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(saveKey()));
       if (d && d.f && d.f.length) {
         if (d.g) { var savedGens = new Set(d.g); if (savedGens.size !== selectedGens.size || ![...savedGens].every(g => selectedGens.has(g))) return false; }
-        foundSet = new Set(d.f); elapsedMs = d.e || 0; givenUp = !!d.gu; hintsUsed = !!d.h; hintKinds = { sil: d.hk ? d.hk.indexOf('s') >= 0 : !!d.h, spell: !!(d.hk && d.hk.indexOf('p') >= 0) }; if (d.o && d.o.length === items.length) displayOrder = d.o; return true;
+        foundSet = new Set(d.f); elapsedMs = d.e || 0; givenUp = !!d.gu; hintsUsed = !!d.h; hintKinds = hintKindsFromCode(d.hk, d.h); if (d.o && d.o.length === items.length) displayOrder = d.o; return true;
       }
     } catch(e) {}
     return false;
@@ -3422,7 +3545,7 @@ const Q = (function() {
       neaConfirm(t('Reset? All progress will be lost.')).then(function(ok) { if (ok) reset(true); });
       return;
     }
-    givenUp = false; hintsUsed = false; hintKinds = { sil: false, spell: false }; foundSet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
+    givenUp = false; hintsUsed = false; hintKinds = noHintKinds(); foundSet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
     orderMode = 'dex-gens';
     $('mode-slider').querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.order === 'dex-gens'); });
     updateQuizLabel();
@@ -6254,6 +6377,101 @@ const Q = (function() {
       '</div>';
   }
 
+  // ── Difficulty picker (Full Pokédex) ──
+  // Shows/hides the controls that belong to the difficulty: only the Customized Game has the quiz
+  // panel (generations, themed quizzes, order) and the hint menu; the others show a difficulty button.
+  function syncDiffUI() {
+    var isPoke = currentTab === 'pokemon', custom = difficulty === 'custom';
+    $('quiz-wrap').style.display = isPoke && custom ? '' : 'none';
+    $('hint-wrap').style.display = isPoke && custom ? '' : 'none';
+    var info = diffInfo(difficulty), b = $('btn-diff');
+    b.style.display = isPoke && info ? '' : 'none';
+    if (info) b.textContent = info.icon + ' ' + t(info.label);
+    var wrap = $('grid-wrap');
+    if (isPoke) { wrap.classList.toggle('shadows-on', pokedexHints); wrap.classList.toggle('letters-on', letterHints); }
+    updateHintBtn();
+  }
+  function showDiffPicker() {
+    if (currentTab !== 'pokemon') return;
+    if (foundSet.size > 0 && !givenUp && difficulty) save(); // the run waits in its own slot
+    stopTimer(); timerRunning = false;
+    if (typeof paused !== 'undefined' && paused) { paused = false; $('pause-overlay').classList.remove('active'); setPauseBtn(false); }
+    difficulty = null;
+    document.body.classList.add('diff-picking');
+    document.body.classList.remove('run-ended');
+    $input.style.display = 'none';
+    document.querySelector('.stats').style.display = 'none';
+    $('creator-spot').innerHTML = '';
+    closePanels();
+    syncDiffUI();
+    var wrap = $('grid-wrap');
+    wrap.classList.remove('shadows-on', 'letters-on', 'daily-board');
+    var resumeTag = function(run) {
+      return run && !run.gu ? '<span class="dc-resume">' + qEsc(t('▶ Continue ({count} named)', { count: run.f.length })) + '</span>' : '';
+    };
+    var card = function(df, desc) {
+      var d = DIFFS[df];
+      return '<button class="multi-card diff-card dc-' + df + '" data-diff="' + df + '"><span class="mc-icon">' + d.icon + '</span>' +
+        '<span class="mc-title">' + qEsc(t(d.label)) + '</span><span class="mc-desc">' + qEsc(t(desc)) + '</span>' + resumeTag(diffSlotRun(df)) + '</button>';
+    };
+    wrap.innerHTML =
+      '<div class="multi-hub diff-picker">' +
+        '<h2>' + qEsc(t('Choose your difficulty')) + '</h2>' +
+        '<p class="multi-sub">' + qEsc(t('Name all 1025 Pokémon from Gens 1-9. Type any name to reveal it.')) + '</p>' +
+        '<div class="multi-cards diff-cards">' +
+          card('easy', 'Silhouettes, the first letter of each name and type colors') +
+          card('medium', 'Silhouettes only') +
+          card('hard', 'No hints at all, just you and your memory') +
+          '<button class="multi-card diff-card dc-impossible" disabled><span class="mc-icon">💀</span>' +
+            '<span class="mc-title">' + qEsc(t('Impossible')) + '</span><span class="dc-soon">' + qEsc(t('Coming soon')) + '</span></button>' +
+          '<button class="multi-card diff-card dc-custom" data-diff="custom"><span class="mc-icon">⚙️</span><span class="mc-text">' +
+            '<span class="mc-title">' + qEsc(t('Customized Game')) + '</span>' +
+            '<span class="mc-desc">' + qEsc(t('Pick the generations, a type or theme, the order and your hints')) + '</span>' +
+            resumeTag(diffSlotRun('custom')) +
+          '</span></button>' +
+        '</div>' +
+      '</div>';
+    track('difficulty_picker_view', {});
+  }
+  function pickDifficulty(df) {
+    track('difficulty_pick', { difficulty: df });
+    // A themed or generation quiz lives in the URL, so a preset difficulty reloads the plain page
+    if (df !== 'custom' && (themePreset || gensPreset)) {
+      lastDiff = df; saveSettings();
+      try {
+        var u = new URL(location.href);
+        ['theme', 'gens', 'hint'].forEach(function(k) { u.searchParams.delete(k); });
+        u.searchParams.set('mode', df); u.hash = '';
+        location.href = u.pathname + u.search;
+        return;
+      } catch(e) {}
+    }
+    if (df !== 'custom') hintPreset = false;
+    applyDifficulty(df);
+    // A finished run in that slot makes way for a fresh one; a run in progress is picked up again
+    var run = diffSlotRun(df);
+    if (run && run.gu) { try { localStorage.removeItem(diffSlotKey(df)); } catch(e) {} }
+    pokeResumeNote = false;
+    hintsUsed = false; hintKinds = noHintKinds(); givenUp = false;
+    initRegGenSelector();
+    $('mode-slider').querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.order === orderMode); });
+    updateQuizLabel();
+    saveSettings();
+    activateData(dataSources['pokemon']);
+    // Customized Game: open the quiz panel so the options are right there
+    if (df === 'custom' && !(run && !run.gu)) setTimeout(function() { if (!$('quiz-panel').classList.contains('open')) togglePanel('quiz-panel'); }, 60);
+  }
+  $('grid-wrap').addEventListener('click', function(e) {
+    var c = e.target.closest('.diff-card[data-diff]');
+    if (c && currentTab === 'pokemon' && dataSources['pokemon']) pickDifficulty(c.dataset.diff);
+  });
+  $('btn-diff').addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (currentTab !== 'pokemon') return;
+    track('difficulty_change_open', { difficulty: difficulty, found: foundSet.size });
+    showDiffPicker();
+  });
+
   // First-visit hint, shown wherever the name box is visible until dismissed or a first name is found
   function howtoSeen() { try { return localStorage.getItem('nea_howto_seen') === '1'; } catch(e) { return true; } }
   function dismissHowto() { try { localStorage.setItem('nea_howto_seen', '1'); } catch(e) {} updateHowto(); }
@@ -6326,13 +6544,12 @@ const Q = (function() {
     $input.placeholder = 'Type a Pokémon name…';
     if (!isPokeLike && !isMulti) stopCycleForms();
     else if (cycleFormsEnabled && isPokeLike) startCycleForms();
-    $('quiz-wrap').style.display = isPoke ? '' : 'none';
+    document.body.classList.remove('diff-picking');
     $('set-gens-section').style.display = isPoke ? '' : 'none';
     $('set-sound').style.display = (isPokeLike || isCoop) ? '' : 'none';
     $('set-shadows').style.display = 'none';
-    $('hint-wrap').style.display = isPoke ? '' : 'none';
     $('hint-menu').classList.remove('open');
-    updateHintBtn();
+    syncDiffUI();
     $('set-cycle').style.display = (isPokeLike || isCoop) ? '' : 'none';
     $('set-scroll').style.display = isMulti ? 'none' : '';
     $('set-typebg').style.display = isMulti ? 'none' : '';
@@ -6421,6 +6638,8 @@ const Q = (function() {
   }
 
   function activateData(data) {
+    if (currentTab === 'pokemon' && !difficulty) { showDiffPicker(); return; }
+    if (currentTab === 'pokemon') { document.body.classList.remove('diff-picking'); $input.style.display = ''; document.querySelector('.stats').style.display = ''; syncDiffUI(); }
     if (currentTab === 'pokemon' && themePreset && !themeList) {
       $('grid-wrap').innerHTML = '<div class="loading">Loading…</div>';
       loadThemes().then(function() { activateData(data); }, function() { themePreset = null; activateData(data); });
@@ -6578,7 +6797,8 @@ const Q = (function() {
   // ── Button wiring ──
 
   $('btn-give-up').addEventListener('click', giveUp);
-  $('btn-new-run').addEventListener('click', function() { track('new_run', { from: givenUp ? 'gave_up' : 'completed' }); reset(true); });
+  // A finished run clears its slot, then you pick a difficulty for the next one
+  $('btn-new-run').addEventListener('click', function() { track('new_run', { from: givenUp ? 'gave_up' : 'completed' }); reset(true); showDiffPicker(); });
   $('btn-reset').addEventListener('click', reset);
 
   var paused = false;
@@ -6751,7 +6971,7 @@ const Q = (function() {
     pikachu: [25]
   };
   var achReady = false;
-  function achDefaultStats() { return { duelWins: 0, coop: 0, comboBest: 0, share: 0, runFull: 0, runNoHint: 0, runHour: 0, runKanto: 0, backfilled: 0 }; }
+  function achDefaultStats() { return { duelWins: 0, coop: 0, comboBest: 0, share: 0, runFull: 0, runNoHint: 0, runHard: 0, runHour: 0, runKanto: 0, backfilled: 0 }; }
   var achUnlocked = {}, achDex = new Set(), achStats = achDefaultStats();
   // After a reset, Daily results that existed at that moment no longer count (snapshot of result fingerprints)
   var achResetSnap = null;
@@ -6834,6 +7054,7 @@ const Q = (function() {
     list.push(
       { id: 'run_full', cat: 'Full Pokédex', icon: '🏆', title: 'Pokédex Complete', desc: 'Finish a Full Pokédex game with all {count} named', n: 1025, p: flag(achStats.runFull) },
       { id: 'run_nohint', cat: 'Full Pokédex', icon: '🧠', title: 'No Hints Needed', desc: 'Name all {count} in one game without hints', n: 1025, p: flag(achStats.runNoHint) },
+      { id: 'run_hard', cat: 'Full Pokédex', icon: '🔴', title: 'Hard Mode Champion', desc: 'Beat the game on Hard: name all {count} with no hints', n: 1025, p: flag(achStats.runHard) },
       { id: 'run_hour', cat: 'Full Pokédex', icon: '⏱️', title: 'Under Two Hours', desc: 'Name all {count} in one game in under 2 hours', n: 1025, p: flag(achStats.runHour) },
       { id: 'run_kanto', cat: 'Full Pokédex', icon: '⚡', title: 'Kanto Speedrun', desc: 'Name all 151 Gen 1 Pokémon in under 10 minutes', p: flag(achStats.runKanto) }
     );
@@ -6874,7 +7095,10 @@ const Q = (function() {
     return list;
   }
   // Item and gym badge sprites (from PokéAPI), stored with the site in img/ach/
+  // Achievements without a sprite in img/ach/ yet show their emoji instead
+  var ACH_EMOJI_ONLY = { run_hard: '🔴' };
   function achIconHtml(a) {
+    if (ACH_EMOJI_ONLY[a.id]) return '<span class="ach-img ach-emoji" aria-hidden="true">' + a.icon + '</span>';
     var badge = /^region_(kanto|johto|hoenn|sinnoh|unova|kalos)$/.test(a.id);
     return '<img class="ach-img' + (badge ? ' ach-badge' : '') + '" src="img/ach/' + a.id + '.png" alt="" loading="lazy">';
   }
@@ -6948,6 +7172,7 @@ const Q = (function() {
       if (params.total >= 1025) {
         achStats.runFull = 1;
         if (!params.hints_used) achStats.runNoHint = 1;
+        if (params.difficulty === 'hard' && !params.hints_used) achStats.runHard = 1;
         if (params.time_sec < 7200) achStats.runHour = 1;
       }
       if (params.total === 151 && params.gens === 1 && params.time_sec < 600) achStats.runKanto = 1;
@@ -8385,6 +8610,14 @@ const Q = (function() {
     return lines;
   }
   function shareAchIcon(ctx, img, id, x, y, size, locked) {
+    if (!img && ACH_EMOJI_ONLY[id]) {
+      ctx.save();
+      if (locked) ctx.globalAlpha = 0.22;
+      ctx.font = Math.round(size * 0.7) + 'px ' + SHARE_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(ACH_EMOJI_ONLY[id], x + size / 2, y + size / 2);
+      ctx.restore();
+      return;
+    }
     if (!img) return;
     var badge = /^region_(kanto|johto|hoenn|sinnoh|unova|kalos)$/.test(id);
     var s = badge ? size * 0.7 : size, off = (size - s) / 2;
@@ -8681,6 +8914,7 @@ const Q = (function() {
       var u = new URL(location.href);
       ['theme', 'gens', 'hint'].forEach(function(k) { u.searchParams.delete(k); });
       if (slug) u.searchParams.set('theme', slug);
+      else u.searchParams.set('mode', 'custom');
       u.hash = '';
       location.href = u.pathname + u.search;
     });
@@ -8703,18 +8937,23 @@ const Q = (function() {
 
   function hintListText() {
     var a = [];
+    if (difficulty && difficulty !== 'custom') return t('{icon} {level} mode', { icon: DIFFS[difficulty].icon, level: t(DIFFS[difficulty].label) });
     if (hintKinds.sil) a.push(t('👤 Silhouettes'));
+    if (hintKinds.letter) a.push(t('🔤 First Letter'));
+    if (hintKinds.type) a.push(t('🎨 Type Colors'));
     if (hintKinds.spell) a.push(t('✏️ Spelling Assistant'));
     return t('💡 Hints used: {list}', { list: a.join(', ') });
   }
   function updateHintBtn() {
     var b = $('btn-hint');
     if (!b) return;
-    var on = pokedexHints || spellHints;
+    var on = pokedexHints || spellHints || letterHints || typeHints;
     b.textContent = on ? t('💡 Hint on') : t('💡 Hint');
     b.classList.toggle('hint-on', on);
     $('tog-hint-sil').classList.toggle('on', pokedexHints);
     $('tog-hint-spell').classList.toggle('on', spellHints);
+    $('tog-hint-letter').classList.toggle('on', letterHints);
+    $('tog-hint-type').classList.toggle('on', typeHints);
   }
   $('btn-hint').addEventListener('click', function(e) {
     e.stopPropagation();
@@ -8723,26 +8962,32 @@ const Q = (function() {
   });
   $('hint-menu').addEventListener('click', function(e) { e.stopPropagation(); });
   document.addEventListener('click', function() { $('hint-menu').classList.remove('open'); });
+  function hintIsOn(kind) { return kind === 'sil' ? pokedexHints : kind === 'spell' ? spellHints : kind === 'letter' ? letterHints : typeHints; }
   function hintToggle(kind, confirmed) {
-    var turningOn = kind === 'sil' ? !pokedexHints : !spellHints;
+    var turningOn = !hintIsOn(kind);
     if (turningOn && confirmed !== true) {
       var inProgress = foundSet.size > 0 && !givenUp && foundSet.size < items.length;
       var msg = kind === 'sil' ? t('Show silhouettes as a hint? This game will be marked as played with hints.')
-                               : t('Turn on the Spelling Assistant? This game will be marked as played with hints.');
+              : kind === 'spell' ? t('Turn on the Spelling Assistant? This game will be marked as played with hints.')
+              : t('Turn on this hint? This game will be marked as played with hints.');
       if (inProgress && !hintKinds[kind]) {
         neaConfirm(msg).then(function(ok) { if (ok) hintToggle(kind, true); });
         return;
       }
     }
     if (kind === 'sil') { pokedexHints = !pokedexHints; hintPreset = false; $('grid-wrap').classList.toggle('shadows-on', pokedexHints); }
+    else if (kind === 'letter') { letterHints = !letterHints; $('grid-wrap').classList.toggle('letters-on', letterHints); }
+    else if (kind === 'type') { typeHints = !typeHints; paintTypeHints(); }
     else { spellHints = !spellHints; if (!spellHints) clearTimeout(spellTimer); }
     if (turningOn && foundSet.size > 0 && !givenUp) { markHint(kind); save(); }
     updateHintBtn();
     saveSettings();
-    track('hint_toggle', { game_mode: 'pokemon', hint_type: kind === 'sil' ? 'silhouettes' : 'spelling', on: turningOn });
+    track('hint_toggle', { game_mode: 'pokemon', hint_type: { sil: 'silhouettes', spell: 'spelling', letter: 'first_letter', type: 'type_colors' }[kind], on: turningOn });
   }
   $('set-hint-sil').addEventListener('click', function() { hintToggle('sil'); });
   $('set-hint-spell').addEventListener('click', function() { hintToggle('spell'); });
+  $('set-hint-letter').addEventListener('click', function() { hintToggle('letter'); });
+  $('set-hint-type').addEventListener('click', function() { hintToggle('type'); });
   updateHintBtn();
 
   // ── Spelling Assistant: after a short pause, accept a name that sounds like exactly one Pokémon ──
