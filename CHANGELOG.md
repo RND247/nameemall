@@ -6,6 +6,17 @@ version.txt is posted to the Discord #announcements channel automatically
 fixes can ship quietly. Keep it short, plain and in players' words.
 To attach screenshots, add lines like "Image: press/screenshot.png" (a file in this repo, up to 4).
 
+## v1.22.0
+
+- New: choose a difficulty when you start the Full Pokédex
+- 🟢 Easy: silhouettes, the first letter of each name and type colors
+- 🟡 Medium: silhouettes only
+- 🔴 Hard: no hints, just you and your memory
+- 💀 Impossible: coming soon
+- ⚙️ Customized Game: pick the generations, a type or theme, the order and your hints, now with First Letter and Type Colors hints too
+- Each difficulty keeps its own run, so you can switch without losing progress
+- New achievement: 🔴 Hard Mode Champion, name all 1025 on Hard
+
 ## v1.21.12
 
 - Every skin has been redesigned from scratch. Each one now has its own background, its own tiles, its own animation when you name a Pokémon, and a signature moment:
