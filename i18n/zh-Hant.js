@@ -526,4 +526,9 @@ window.NEA_UI = {
   "Customized Game": "自訂遊戲",
   "Pick the generations, a type or theme, the order and your hints": "自選世代、屬性或主題、順序和提示",
   "▶ Continue ({count} named)": "▶ 繼續（已答出{count}隻）",
+  "Change level? Your current game will end as given up.": "要更換難度嗎？目前這局將以放棄結束。",
+  "Skins": "造型",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ 解鎖了新造型！在 🎨 造型 中選擇",
+  "Skins and appearance": "造型和外觀",
+  "NEW": "新",
 };

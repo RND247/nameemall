@@ -552,4 +552,9 @@ window.NEA_UI = {
   "Customized Game": "カスタムゲーム",
   "Pick the generations, a type or theme, the order and your hints": "世代、タイプやテーマ、並び順、ヒントを選べます",
   "▶ Continue ({count} named)": "▶ 続きから（{count}匹）",
+  "Change level? Your current game will end as given up.": "レベルを変更しますか？現在のゲームはギブアップとして終了します。",
+  "Skins": "スキン",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ 新しいスキンを解放！🎨 スキンで選べます",
+  "Skins and appearance": "スキンと外観",
+  "NEW": "NEW",
 };

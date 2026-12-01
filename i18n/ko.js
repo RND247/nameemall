@@ -526,4 +526,9 @@ window.NEA_UI = {
   "Customized Game": "사용자 설정 게임",
   "Pick the generations, a type or theme, the order and your hints": "세대, 타입이나 테마, 순서, 힌트를 직접 고르세요",
   "▶ Continue ({count} named)": "▶ 이어하기 ({count}마리)",
+  "Change level? Your current game will end as given up.": "레벨을 바꿀까요? 현재 게임은 포기로 끝납니다.",
+  "Skins": "스킨",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ 새 스킨 해금! 🎨 스킨에서 고르세요",
+  "Skins and appearance": "스킨 및 화면",
+  "NEW": "NEW",
 };

@@ -670,6 +670,9 @@ body[class*="skin-fx-"] { overflow-x: clip; }
 .skin-chip.locked .bgp { filter: grayscale(.85) brightness(.5); }
 .skin-chip.locked img { filter: brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.4)); opacity: .7; }
 .skin-chip .lk { position: absolute; top: 5px; right: 7px; font-size: .7rem; }
+.skin-chip .new-tag { position: absolute; top: 5px; right: 6px; z-index: 1; font-size: .55rem; font-weight: 900; letter-spacing: .05em; color: #fff; background: var(--accent); border-radius: 6px; padding: 2px 5px; }
+#btn-skins { position: relative; }
+#btn-skins.has-new::after { content: ''; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 .skin-chip .pg { position: relative; height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; margin-top: 4px; width: 60%; }
 .skin-chip .pg span { display: block; height: 100%; border-radius: 2px; background: var(--chip-accent, #f0a050); }
 .skin-chip .pt { display: block; position: relative; font-size: .58rem; color: rgba(255,255,255,.8); margin-top: 2px; }
@@ -1002,6 +1005,7 @@ body.light .event-bar-go .go { color: #9a6a00; }
 .quiz-cards.types .quiz-card { padding: 6px; font-size: 0.7rem; gap: 5px; }
 .lang-btn { text-transform: none; }
 #settings-panel { min-width: 230px; }
+#skins-panel { min-width: 280px; }
 .lang-list { display: flex; flex-direction: column; padding: 2px 6px 4px; }
 .lang-list button { background: none; border: none; color: var(--text); text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
 .lang-list button:hover { background: var(--bg-card); }
@@ -1834,6 +1838,20 @@ body.creator .kofi-nudge { display: none !important; }
       </div>
     </div>
     <div class="settings-wrap">
+      <button class="btn icon-btn" id="btn-skins" title="Skins and appearance" aria-label="Skins and appearance" aria-haspopup="true">🎨</button>
+      <div class="settings-panel skins-panel" id="skins-panel">
+        <div class="settings-section-label">Appearance</div>
+        <div class="setting-row-slider">
+          <div class="mode-slider" id="theme-slider">
+            <button id="btn-dark" class="active">🌙 Dark</button>
+            <button id="btn-light">☀️ Light</button>
+          </div>
+        </div>
+        <div class="settings-divider"></div>
+        <div id="skin-section"></div>
+      </div>
+    </div>
+    <div class="settings-wrap">
       <button class="btn icon-btn" id="btn-settings" title="Settings" aria-label="Settings">⚙️</button>
       <div class="settings-panel" id="settings-panel">
         <div class="setting-row" id="set-sound"><span class="setting-label">Sound (Cries)</span><div class="toggle-switch on" id="tog-sound"></div></div>
@@ -1844,15 +1862,6 @@ body.creator .kofi-nudge { display: none !important; }
         <div class="setting-row" id="set-hover"><span class="setting-label">Details on Hover</span><div class="toggle-switch on" id="tog-hover"></div></div>
         <div class="setting-row" id="set-spot"><span class="setting-label">Spotlight</span><div class="toggle-switch on" id="tog-spot"></div></div>
         <div class="setting-row" id="set-bigpop"><span class="setting-label">Big Pop-up</span><div class="toggle-switch" id="tog-bigpop"></div></div>
-        <div class="settings-divider"></div>
-        <div class="settings-section-label">Appearance</div>
-        <div class="setting-row-slider">
-          <div class="mode-slider" id="theme-slider">
-            <button id="btn-dark" class="active">🌙 Dark</button>
-            <button id="btn-light">☀️ Light</button>
-          </div>
-        </div>
-        <div id="skin-section"></div>
         <div class="settings-divider"></div>
         <div class="settings-section-label">For creators</div>
         <div class="setting-row-slider"><button class="settings-wide-btn" id="set-creator">🎥 Creator Mode</button></div>
@@ -6468,6 +6477,17 @@ const Q = (function() {
   $('btn-diff').addEventListener('click', function(e) {
     e.stopPropagation();
     if (currentTab !== 'pokemon') return;
+    // Changing level ends the game in progress: it counts as given up (results shown), then the picker opens
+    var inProgress = foundSet.size > 0 && !givenUp && foundSet.size < items.length;
+    if (inProgress) {
+      neaConfirm(t('Change level? Your current game will end as given up.')).then(function(ok) {
+        if (!ok) return;
+        track('difficulty_change_open', { difficulty: difficulty, found: foundSet.size, gave_up: true });
+        giveUp(true);
+        showDiffPicker();
+      });
+      return;
+    }
     track('difficulty_change_open', { difficulty: difficulty, found: foundSet.size });
     showDiffPicker();
   });
@@ -7137,7 +7157,7 @@ const Q = (function() {
     if (a.id.indexOf('set_') === 0 && skinById(a.id.slice(4)) && (duelActive || coopActive)) {
       var sk = document.createElement('div');
       sk.className = 'ach-toast-skin';
-      sk.textContent = t('✨ New skin unlocked! Pick it in ⚙️ Settings');
+      sk.textContent = t('✨ New skin unlocked! Pick it in 🎨 Skins');
       el.appendChild(sk);
     }
     $toasts.appendChild(el);
@@ -7350,12 +7370,26 @@ const Q = (function() {
   try { skinCurrent = localStorage.getItem('nea_skin'); } catch(e) {}
   var skinSeen = [];
   try { skinSeen = JSON.parse(localStorage.getItem('nea_skin_seen')) || []; } catch(e) {}
+  // Skins the player has worn at least once. An unlocked skin not worn yet puts a dot on the 🎨 button
+  // and a NEW tag on its card. The first time this runs, skins unlocked before the dot existed count as worn.
+  var skinUsed = null;
+  try { skinUsed = JSON.parse(localStorage.getItem('nea_skin_used')); } catch(e) {}
+  if (!Array.isArray(skinUsed)) {
+    skinUsed = SKINS.filter(function(x) { try { return skinUnlocked(x); } catch(e) { return false; } }).map(function(x) { return x.id; });
+    try { localStorage.setItem('nea_skin_used', JSON.stringify(skinUsed)); } catch(e) {}
+  }
+  function skinIsNew(x) { return skinUnlocked(x) && skinUsed.indexOf(x.id) < 0; }
+  function skinUpdateDot() {
+    var b = $('btn-skins');
+    if (b) b.classList.toggle('has-new', SKINS.some(skinIsNew));
+  }
 
   function skinApply(id) {
     var s = id ? skinById(id) : null;
     if (s && !skinUnlocked(s)) s = null;
     skinCurrent = s ? s.id : null;
     try { if (s) localStorage.setItem('nea_skin', s.id); else localStorage.removeItem('nea_skin'); } catch(e) {}
+    if (s && skinUsed.indexOf(s.id) < 0) { skinUsed.push(s.id); try { localStorage.setItem('nea_skin_used', JSON.stringify(skinUsed)); } catch(e) {} }
     var b = document.body;
     b.classList.toggle('skin-on', !!s);
     // Per-skin effects: body.skin-fx-<name> styles the scene and tiles; skinSparkle picks the reveal
@@ -7453,14 +7487,14 @@ const Q = (function() {
     achList().forEach(function(a) { if (a.id.indexOf('set_') === 0) prog[a.id.slice(4)] = a; });
     var got = SKINS.filter(skinUnlocked).length;
     var esc = function(x) { var d = document.createElement('div'); d.textContent = x; return d.innerHTML; };
-    var html = '<div class="settings-section-label" style="margin-top:8px">' + esc(t('Skin · {count} of {total} unlocked', { count: got, total: SKINS.length })) + '</div><div class="skin-grid">' +
+    var html = '<div class="settings-section-label">' + esc(t('Skin · {count} of {total} unlocked', { count: got, total: SKINS.length })) + '</div><div class="skin-grid">' +
       '<button type="button" class="skin-chip classic' + (skinCurrent ? '' : ' sel') + '" data-skin=""><span class="nm">' + esc(t('Classic')) + '</span></button>';
     SKINS.forEach(function(s) {
       var open = skinUnlocked(s), a = prog[s.id];
       html += '<button type="button" class="skin-chip' + (open ? '' : ' locked') + (skinCurrent === s.id ? ' sel' : '') + '" data-skin="' + s.id + '" style="--chip-accent:' + s.accent + '">' +
         '<span class="bgp" style="background:' + skinThumbBg(s) + '"></span>' +
         '<img src="' + SKIN_SPRITE + s.mascot + '.png" alt="" loading="lazy">' +
-        (open ? '' : '<span class="lk">🔒</span>') +
+        (open ? (skinIsNew(s) ? '<span class="new-tag">' + esc(t('NEW')) + '</span>' : '') : '<span class="lk">🔒</span>') +
         '<span><span class="nm">' + esc(t(s.name)) + '</span>' +
         (!open && s.supporter ? '<span class="pt">' + esc(t('☕ Ko-fi supporters')) + '</span>' : '') +
         (!open && s.event ? '<span class="pt">' + esc(t('🕎 Hanukkah Dailies, {date}', { date: dailyShortDate(HANUKKAH.start) + ' – ' + dailyShortDate(HANUKKAH.end) })) + '</span>' : '') +
@@ -7470,6 +7504,7 @@ const Q = (function() {
     });
     html += '</div><div class="skin-hint" id="skin-hint"></div>';
     box.innerHTML = html;
+    skinUpdateDot();
   }
   $('skin-section').addEventListener('click', function(e) {
     var chip = e.target.closest('[data-skin]');
@@ -8781,13 +8816,13 @@ const Q = (function() {
   }
   function togglePanel(id) {
     var open = !$(id).classList.contains('open');
-    // Skin progress changes as you play: recount it every time Settings opens
-    if (open && id === 'settings-panel') skinRenderPicker();
+    // Skin progress changes as you play: recount it every time the Skins menu opens
+    if (open && id === 'skins-panel') skinRenderPicker();
     closePanels(id);
     $(id).classList.toggle('open', open);
     document.body.classList.toggle('panel-open', open);
   }
-  [['btn-quiz', 'quiz-panel'], ['btn-settings', 'settings-panel'], ['btn-lang', 'lang-panel'],
+  [['btn-quiz', 'quiz-panel'], ['btn-skins', 'skins-panel'], ['btn-settings', 'settings-panel'], ['btn-lang', 'lang-panel'],
    ['btn-duel-settings', 'duel-settings-panel'], ['btn-coop-settings', 'coop-settings-panel']].forEach(function(p) {
     $(p[0]).addEventListener('click', function(e) { e.stopPropagation(); togglePanel(p[1]); });
   });

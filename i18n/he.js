@@ -513,4 +513,9 @@ window.NEA_UI = {
   "Customized Game": "משחק מותאם אישית",
   "Pick the generations, a type or theme, the order and your hints": "בחרו דורות, סוג או נושא, סדר ורמזים",
   "▶ Continue ({count} named)": "▶ להמשיך ({count} נמצאו)",
+  "Change level? Your current game will end as given up.": "להחליף רמה? המשחק הנוכחי יסתיים כוויתור.",
+  "Skins": "סקינים",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ סקין חדש נפתח! בחרו אותו ב-🎨 סקינים",
+  "Skins and appearance": "סקינים ומראה",
+  "NEW": "חדש",
 };

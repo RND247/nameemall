@@ -513,4 +513,9 @@ window.NEA_UI = {
   "Customized Game": "自定义游戏",
   "Pick the generations, a type or theme, the order and your hints": "自选世代、属性或主题、顺序和提示",
   "▶ Continue ({count} named)": "▶ 继续（已答出{count}只）",
+  "Change level? Your current game will end as given up.": "要更换难度吗？当前这局将以放弃结束。",
+  "Skins": "皮肤",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ 解锁了新皮肤！在 🎨 皮肤 中选择",
+  "Skins and appearance": "皮肤和外观",
+  "NEW": "新",
 };

@@ -526,4 +526,9 @@ window.NEA_UI = {
   "Customized Game": "Eigenes Spiel",
   "Pick the generations, a type or theme, the order and your hints": "Wähle Generationen, einen Typ oder ein Thema, die Reihenfolge und deine Hinweise",
   "▶ Continue ({count} named)": "▶ Weiterspielen ({count} genannt)",
+  "Change level? Your current game will end as given up.": "Level wechseln? Dein aktuelles Spiel endet als aufgegeben.",
+  "Skins": "Skins",
+  "✨ New skin unlocked! Pick it in 🎨 Skins": "✨ Neuer Skin freigeschaltet! Wähle ihn unter 🎨 Skins",
+  "Skins and appearance": "Skins und Aussehen",
+  "NEW": "NEU",
 };
