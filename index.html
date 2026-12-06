@@ -1026,6 +1026,7 @@ body.light .event-bar-go .go { color: #9a6a00; }
 .region-section.region-complete .region-count { color: var(--green) !important; }
 .region-header { display: flex; align-items: center; gap: 10px; padding: 10px 4px 6px; font-size: 0.85rem; font-weight: 700; color: var(--text-pinyin); letter-spacing: 0.3px; }
 .region-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.letter-section .region-header { font-size: 1rem; }
 .region-header .region-count { font-size: 0.7rem; font-weight: 600; color: var(--text-dim); margin-left: auto; font-variant-numeric: tabular-nums; }
 
 .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; overflow: hidden; }
@@ -2931,6 +2932,29 @@ const Q = (function() {
       wrap.classList.toggle('letters-on', currentTab === 'pokemon' && letterHints);
       regionIndices = {};
       for (const idx of displayOrder) { const r = items[idx].g; (regionIndices[r] ||= []).push(idx); }
+      letterGroups = orderMode === 'abc' ? buildLetterGroups() : null;
+      if (letterGroups) {
+        // A-Z: one section per first letter, with a found/total count, so it is easy to see how many each letter has
+        letterGroups.forEach(function(g, gi) {
+          const sec = document.createElement('div');
+          sec.className = 'region-section letter-section';
+          sec.id = 'ls-' + gi;
+          const hdr = document.createElement('div');
+          hdr.className = 'region-header';
+          hdr.innerHTML = '<span class="letter-key"></span> <span class="region-count" id="lc-' + gi + '"></span>';
+          hdr.firstChild.textContent = g.key;
+          sec.appendChild(hdr);
+          const grid = document.createElement('div');
+          grid.className = 'region-grid';
+          for (const idx of g.list) grid.appendChild(makeCard(idx));
+          sec.appendChild(grid);
+          wrap.appendChild(sec);
+        });
+        updateLetterCounts();
+        paintTypeHints();
+        hanukkahCandles(false);
+        return;
+      }
       const grid = document.createElement('div');
       grid.className = 'region-grid';
       for (const idx of displayOrder) grid.appendChild(makeCard(idx));
@@ -3348,6 +3372,7 @@ const Q = (function() {
         if (el) el.textContent = list.filter(i => foundSet.has(i)).length + '/' + list.length;
       }
     }
+    updateLetterCounts();
   }
 
   function flashInput() { $input.classList.add('flash-green'); setTimeout(() => $input.classList.remove('flash-green'), 300); }
@@ -3638,7 +3663,42 @@ const Q = (function() {
     restoreRevealed();
   }
 
-  // A-Z: every Pokémon in one grid, sorted by its name in the player's language (no generation sections)
+  // A-Z dividers: the first letter of each name in the player's language. Accents are dropped (É → E), Korean names
+  // group by their first consonant, and Chinese (where every character would be its own group) keeps one plain grid.
+  var letterGroups = null;
+  function nameKey(name) {
+    var ch = Array.from(String(name || '').trim())[0] || '';
+    var code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor((code - 0xAC00) / 588)];
+    ch = ch.normalize('NFD').replace(/[\u0300-\u036f\u3099\u309a]/g, '').normalize('NFC');
+    if (/[\u3041-\u3096]/.test(ch)) ch = String.fromCharCode(ch.charCodeAt(0) + 0x60); // hiragana → katakana
+    ch = ch.toLocaleUpperCase(window.NEA_LOCALE || undefined);
+    return /\p{L}/u.test(ch) ? ch : '#';
+  }
+  function buildLetterGroups() {
+    if (/^zh/.test(window.NEA_LOCALE || '')) return null;
+    var groups = [], byKey = {};
+    for (const idx of displayOrder) {
+      var k = nameKey(displayName(items[idx]));
+      if (!byKey[k]) { byKey[k] = { key: k, list: [] }; groups.push(byKey[k]); }
+      byKey[k].list.push(idx);
+    }
+    return groups;
+  }
+  function updateLetterCounts() {
+    if (!letterGroups || orderMode !== 'abc') return;
+    letterGroups.forEach(function(g, gi) {
+      var el = $('lc-' + gi);
+      if (!el) return;
+      var n = 0;
+      for (const i of g.list) if (foundSet.has(i)) n++;
+      el.textContent = n + '/' + g.list.length;
+      var sec = $('ls-' + gi);
+      if (sec) sec.classList.toggle('region-complete', n === g.list.length);
+    });
+  }
+
+  // A-Z: every Pokémon sorted by its name in the player's language, in one section per first letter
   function abcOrder() {
     var loc = window.NEA_LOCALE || undefined;
     var names = items.map(function(w) { return displayName(w); });
