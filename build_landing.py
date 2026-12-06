@@ -365,7 +365,7 @@ def page(p, body, jsonld):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA}');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());var ga={{}};try{{var q=new URLSearchParams(location.search).get('internal');if(q==='1')localStorage.setItem('nea_internal','1');if(q==='0')localStorage.removeItem('nea_internal');if(localStorage.getItem('nea_internal')==='1'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))ga.traffic_type='internal';}}catch(e){{}}gtag('config','{GA}',ga);</script>
 <title>{esc(p['title'])}</title>
 <meta name="description" content="{esc(p['description'])}">
 <link rel="canonical" href="{url}">
