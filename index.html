@@ -1488,7 +1488,8 @@ body.creator .kofi-nudge { display: none !important; }
 .wtp2-setup { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
 .wtp2-setup .settings-section-label { padding: 0; margin-top: 4px; }
 .wtp2-seg { width: 100%; }
-.wtp2-seg button { flex: 1; }
+.wtp2-seg { flex-wrap: wrap; }
+.wtp2-seg button { flex: 1 1 auto; }
 .wtp2-src input, .wtp2-select { width: 100%; background: var(--input-bg, var(--bg-card)); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: .9rem; padding: 8px 12px; outline: none; }
 .wtp2-src input:focus, .wtp2-select:focus { border-color: #9146ff; }
 .wtp2-src input.invalid { border-color: var(--accent); }
@@ -3648,8 +3649,9 @@ const Q = (function() {
   // ── Who's That Pokémon? (endless, built for streamers) ──
   // One silhouette at a time. Whoever names it first (you, or someone in your live chat) wins the round;
   // the streamer moves on with Next, or an automatic 5 or 10 second timer after each reveal.
-  // Chat: Twitch directly (anonymous IRC, read-only), and TikTok, Instagram, YouTube or Kick through the free
-  // Social Stream Ninja extension (socialstream.ninja), which relays chat to wss://io.socialstream.ninja.
+  // Chat: Twitch directly (anonymous IRC, read-only); TikTok through the TikFinity desktop app, which shares LIVE
+  // events on ws://localhost:21213/ as {event: 'chat', data: {comment, nickname, uniqueId}}; and TikTok, Instagram,
+  // YouTube or Kick through the free Social Stream Ninja extension, which relays chat to wss://io.socialstream.ninja.
   var WTP_ART = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/';
   var wtpCfg = { src: 'off', twitch: '', ssn: '', auto: 0, gen: 0 };
   try { Object.assign(wtpCfg, JSON.parse(localStorage.getItem('nea_wtp')) || {}); } catch(e) {}
@@ -3662,7 +3664,7 @@ const Q = (function() {
   function wtpSaveBoard() { try { localStorage.setItem('nea_wtp_board', JSON.stringify(wtp.board)); } catch(e) {} }
   function wtpEsc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
   function wtpNorm(s) { return normalizeAnswer(s).replace(/[-\s]/g, ''); }
-  function wtpChatOn() { return (wtpCfg.src === 'twitch' && !!wtpCfg.twitch) || (wtpCfg.src === 'ssn' && !!wtpCfg.ssn); }
+  function wtpChatOn() { return (wtpCfg.src === 'twitch' && !!wtpCfg.twitch) || (wtpCfg.src === 'ssn' && !!wtpCfg.ssn) || wtpCfg.src === 'tikfinity'; }
   var WTP_PLATFORM = { twitch: 'Twitch', tiktok: 'TikTok', instagram: 'Instagram', instagramlive: 'Instagram', youtube: 'YouTube', youtubeshorts: 'YouTube', kick: 'Kick', facebook: 'Facebook' };
 
   function wtpOpen() {
@@ -3720,9 +3722,13 @@ const Q = (function() {
           '</div>' +
           '<div class="wtp2-setup" id="wtp-setup"' + (wtp.openSetup ? '' : ' hidden') + '>' +
             '<div class="settings-section-label">' + wtpEsc(t('Live chat plays along')) + '</div>' +
-            '<div class="mode-slider wtp2-seg">' + seg('src', 'off', 'Off') + seg('src', 'twitch', 'Twitch') + seg('src', 'ssn', 'TikTok / Instagram / YouTube') + '</div>' +
+            '<div class="mode-slider wtp2-seg">' + seg('src', 'off', 'Off') + seg('src', 'twitch', 'Twitch') + seg('src', 'tikfinity', 'TikFinity') + seg('src', 'ssn', 'Social Stream Ninja') + '</div>' +
             '<div class="wtp2-src" data-src-panel="twitch"' + (wtpCfg.src === 'twitch' ? '' : ' hidden') + '>' +
               '<input type="text" id="wtp-twitch" maxlength="40" autocomplete="off" spellcheck="false" placeholder="' + wtpEsc(t('Your Twitch channel')) + '" value="' + wtpEsc(wtpCfg.twitch) + '">' +
+            '</div>' +
+            '<div class="wtp2-src" data-src-panel="tikfinity"' + (wtpCfg.src === 'tikfinity' ? '' : ' hidden') + '>' +
+              '<p class="wtp2-help">' + wtpEsc(t('For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.')) +
+                ' <a href="https://tikfinity.zerody.one/" target="_blank" rel="noopener">tikfinity.zerody.one</a></p>' +
             '</div>' +
             '<div class="wtp2-src" data-src-panel="ssn"' + (wtpCfg.src === 'ssn' ? '' : ' hidden') + '>' +
               '<input type="text" id="wtp-ssn" maxlength="60" autocomplete="off" spellcheck="false" placeholder="' + wtpEsc(t('Social Stream Ninja session ID')) + '" value="' + wtpEsc(wtpCfg.ssn) + '">' +
@@ -3922,7 +3928,8 @@ const Q = (function() {
     var ws;
     try {
       ws = wtpCfg.src === 'twitch' ? new WebSocket('wss://irc-ws.chat.twitch.tv:443')
-                                   : new WebSocket('wss://io.socialstream.ninja/join/' + encodeURIComponent(wtpCfg.ssn) + '/4');
+         : wtpCfg.src === 'tikfinity' ? new WebSocket('ws://localhost:21213/')
+         : new WebSocket('wss://io.socialstream.ninja/join/' + encodeURIComponent(wtpCfg.ssn) + '/4');
     } catch(e) { wtpRetry(); return; }
     wtp.ws = ws;
     if (wtpCfg.src === 'twitch') {
@@ -3943,6 +3950,14 @@ const Q = (function() {
           (m[1] || '').split(';').forEach(function(kv) { var i = kv.indexOf('='); if (i > 0) tags[kv.slice(0, i)] = kv.slice(i + 1); });
           wtpChatMsg(m[3], tags['display-name'] || m[2], tags.color || '', 'twitch');
         });
+      };
+    } else if (wtpCfg.src === 'tikfinity') {
+      ws.onopen = function() { wtp.retry = 0; wtpSetStatus('live'); };
+      ws.onmessage = function(ev) {
+        var d = null;
+        try { d = JSON.parse(ev.data); } catch(e) { return; }
+        if (!d || d.event !== 'chat' || !d.data || !d.data.comment) return;
+        wtpChatMsg(String(d.data.comment), String(d.data.nickname || d.data.uniqueId || ''), '', 'tiktok');
       };
     } else {
       ws.onopen = function() { wtp.retry = 0; wtpSetStatus('live'); };
@@ -3980,7 +3995,7 @@ const Q = (function() {
     if (!wtpChatOn()) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
     var label = { connecting: t('Connecting…'), live: t('Live'), retry: t('Reconnecting…'), off: t('Offline') }[wtp.status] || '';
-    var where = wtpCfg.src === 'twitch' ? 'twitch.tv/' + wtpCfg.twitch : 'Social Stream Ninja';
+    var where = wtpCfg.src === 'twitch' ? 'twitch.tv/' + wtpCfg.twitch : wtpCfg.src === 'tikfinity' ? 'TikFinity (TikTok)' : 'Social Stream Ninja';
     var rows = Object.keys(wtp.board).map(function(k) { return wtp.board[k]; }).sort(function(a, b) { return b.n - a.n; }).slice(0, 10);
     var html = '<div class="cc-head"><span class="cc-dot cc-' + wtp.status + '"></span><span class="cc-chan">' + wtpEsc(where) + '</span><span class="cc-status">' + wtpEsc(label) + '</span></div>' +
       '<div class="wtp2-side-title">🏆 ' + wtpEsc(t('Top guessers')) + '</div>';

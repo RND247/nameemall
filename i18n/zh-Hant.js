@@ -565,4 +565,5 @@ window.NEA_UI = {
   "One silhouette at a time, as long as you like. Streaming? Your chat can guess too, with a live scoreboard.": "一次一個剪影，想玩多久都行。在直播？聊天室的觀眾也能一起猜，還有即時排行榜。",
   "Play": "開始",
   "📺 Stream it": "📺 直播用",
+  "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "TikTok LIVE：在這台電腦上保持 TikFinity 桌面應用程式開啟並連線到你的直播。這裡不需要貼上任何內容。如果瀏覽器要求存取區域網路裝置，請允許。",
 };

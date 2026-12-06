@@ -552,4 +552,5 @@ window.NEA_UI = {
   "One silhouette at a time, as long as you like. Streaming? Your chat can guess too, with a live scoreboard.": "צללית אחת בכל פעם, כמה שרוצים. משדרים? גם הצ'אט יכול לנחש, עם טבלת ניקוד חיה.",
   "Play": "שחקו",
   "📺 Stream it": "📺 לשדר",
+  "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "ל-TikTok LIVE: השאירו את אפליקציית TikFinity למחשב פתוחה במחשב הזה ומחוברת לשידור. אין צורך להדביק כלום. אם הדפדפן שואל אם לאפשר גישה למכשירים ברשת המקומית, אשרו.",
 };

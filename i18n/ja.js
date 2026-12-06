@@ -591,4 +591,5 @@ window.NEA_UI = {
   "One silhouette at a time, as long as you like. Streaming? Your chat can guess too, with a live scoreboard.": "シルエットを1匹ずつ、好きなだけ。配信中ならチャットも参加でき、ランキングがリアルタイムで表示されます。",
   "Play": "プレイ",
   "📺 Stream it": "📺 配信する",
+  "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "TikTok LIVE の場合：このパソコンで TikFinity デスクトップアプリを開いたまま、配信に接続しておいてください。ここに貼り付けるものはありません。ブラウザがローカルネットワーク上のデバイスへのアクセスを求めたら、許可してください。",
 };

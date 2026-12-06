@@ -565,4 +565,5 @@ window.NEA_UI = {
   "One silhouette at a time, as long as you like. Streaming? Your chat can guess too, with a live scoreboard.": "Una silueta a la vez, todo el tiempo que quieras. ¿Haces stream? Tu chat también puede adivinar, con tabla en vivo.",
   "Play": "Jugar",
   "📺 Stream it": "📺 Stremear",
+  "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "Para TikTok LIVE: deja la app de escritorio de TikFinity abierta en este ordenador y conectada a tu directo. No hace falta pegar nada. Si tu navegador pide acceso a dispositivos de la red local, permítelo.",
 };
