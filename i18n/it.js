@@ -566,4 +566,5 @@ window.NEA_UI = {
   "Play": "Gioca",
   "📺 Stream it": "📺 Mandalo in live",
   "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "Per TikTok LIVE: tieni aperta l'app desktop di TikFinity su questo computer, collegata alla tua live. Non serve incollare niente. Se il browser chiede l'accesso ai dispositivi della rete locale, consentilo.",
+  "A-Z": "A-Z",
 };

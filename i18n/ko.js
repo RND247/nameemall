@@ -566,4 +566,5 @@ window.NEA_UI = {
   "Play": "플레이",
   "📺 Stream it": "📺 방송하기",
   "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "TikTok LIVE의 경우: 이 컴퓨터에서 TikFinity 데스크톱 앱을 켜 두고 라이브에 연결해 두세요. 여기에 붙여 넣을 것은 없습니다. 브라우저가 로컬 네트워크 기기 접근을 요청하면 허용하세요.",
+  "A-Z": "가나다순",
 };

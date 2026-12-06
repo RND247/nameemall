@@ -1890,6 +1890,7 @@ body.wtp-stream .wtp2-img { width: min(380px, 70vw); }
             <button id="btn-dex-gens" class="active" data-order="dex-gens">Dex + Gens</button>
             <button id="btn-dex" data-order="dex">Dex</button>
             <button id="btn-random" data-order="random">Random</button>
+            <button id="btn-abc" data-order="abc">A-Z</button>
           </div>
         </div>
         <div class="settings-divider"></div>
@@ -3625,6 +3626,8 @@ const Q = (function() {
     if (mode === 'random') {
       displayOrder = items.map((_, i) => i);
       for (let i = displayOrder.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [displayOrder[i], displayOrder[j]] = [displayOrder[j], displayOrder[i]]; }
+    } else if (mode === 'abc') {
+      displayOrder = abcOrder();
     } else {
       displayOrder = items.map((_, i) => i);
     }
@@ -3633,6 +3636,15 @@ const Q = (function() {
     updateQuizLabel();
     renderGrid();
     restoreRevealed();
+  }
+
+  // A-Z: every Pokémon in one grid, sorted by its name in the player's language (no generation sections)
+  function abcOrder() {
+    var loc = window.NEA_LOCALE || undefined;
+    var names = items.map(function(w) { return displayName(w); });
+    return items.map(function(_, i) { return i; }).sort(function(a, b) {
+      return names[a].localeCompare(names[b], loc, { sensitivity: 'base' }) || items[a].id - items[b].id;
+    });
   }
 
   function restoreRevealed() {
@@ -6976,6 +6988,8 @@ const Q = (function() {
     buildIndex();
     displayOrder = items.map((_, i) => i);
     const restored = load();
+    // A-Z follows the current language's names, so it is sorted fresh rather than taken from the save
+    if (currentTab === 'pokemon' && orderMode === 'abc') displayOrder = abcOrder();
     renderGrid();
     if (restored) {
       foundSet.forEach(i => { const c = $('c' + i); if (c) { c.className = 'card found'; revealCardContent(i); } });
@@ -9169,6 +9183,7 @@ const Q = (function() {
     if (!el) return;
     var label = themeInfo ? themeInfo.icon + ' ' + themeTitle(themeInfo) : '🎯 ' + gensRangeLabel(selectedGens);
     if (orderMode === 'dex') label += ' · ' + t('Dex');
+    else if (orderMode === 'abc') label += ' · ' + t('A-Z');
     else if (orderMode === 'random') label += ' · ' + t('Random');
     el.textContent = label;
   }
