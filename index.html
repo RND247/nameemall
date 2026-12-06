@@ -836,6 +836,8 @@ body.creator.chat-on .creator-chat:not(:empty) { display: block; position: absol
 .creator-twitch input:focus { border-color: #9146ff; }
 .creator-twitch input.invalid { border-color: var(--accent); }
 .creator-twitch .mode-slider { width: 100%; }
+.creator-twitch .creator-src { margin-bottom: 8px; flex-wrap: wrap; }
+.creator-twitch [hidden] { display: none !important; }
 .modal-chat { white-space: pre-line; color: #bf94ff !important; font-weight: 700; }
 @media (max-width: 1250px) {
   body.creator.chat-on .creator-chat:not(:empty) { position: static; width: auto; max-width: 420px; margin: 10px auto 0; order: 2; }
@@ -893,7 +895,7 @@ body.creator-v .creator-banner .cb-title { font-size: 2rem; }
 body.creator-v .creator-banner.small .cb-title { font-size: 1.05rem; }
 @keyframes bannerIn { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 /* Setup dialog */
-.creator-modal { max-width: 460px; }
+.creator-modal { max-width: 460px; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; }
 .creator-orients { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
 .creator-orient { background: var(--bg-card); border: 2px solid var(--border); border-radius: 12px; padding: 12px 8px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .creator-orient.active { border-color: var(--accent); }
@@ -2136,14 +2138,29 @@ body.wtp-stream .wtp2-img { width: min(380px, 70vw); }
     <div class="setting-row" id="set-creator-evo"><span class="setting-label">Evolution line notices</span><div class="toggle-switch" id="tog-creator-evo"></div></div>
     <div class="setting-row" id="set-creator-bigpop"><span class="setting-label">Big Pokémon pop-up after each name</span><div class="toggle-switch" id="tog-creator-bigpop"></div></div>
     <div class="setting-row" id="set-creator-spot"><span class="setting-label">Spotlight the last Pokémon named</span><div class="toggle-switch" id="tog-creator-spot"></div></div>
-    <div class="settings-section-label">Twitch Chat Plays (optional)</div>
+    <div class="settings-section-label">Live Chat Plays (optional)</div>
     <div class="creator-twitch">
-      <input type="text" id="creator-twitch" placeholder="Your Twitch channel" maxlength="40" autocomplete="off" spellcheck="false">
+      <div class="mode-slider creator-src">
+        <button type="button" data-creator-src="off">Off</button>
+        <button type="button" data-creator-src="twitch">Twitch</button>
+        <button type="button" data-creator-src="tikfinity">TikFinity</button>
+        <button type="button" data-creator-src="ssn">Social Stream Ninja</button>
+      </div>
+      <div data-creator-src-panel="twitch">
+        <input type="text" id="creator-twitch" placeholder="Your Twitch channel" maxlength="40" autocomplete="off" spellcheck="false">
+      </div>
+      <div data-creator-src-panel="tikfinity">
+        <p class="creator-tip">For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.</p>
+      </div>
+      <div data-creator-src-panel="ssn">
+        <input type="text" id="creator-ssn" placeholder="Social Stream Ninja session ID" maxlength="60" autocomplete="off" spellcheck="false">
+        <p class="creator-tip">TikTok, Instagram, YouTube and Kick chats come in through the free Social Stream Ninja extension. In its settings, turn on "Enable remote API control of extension" and "Send chat messages to API server", then paste your session ID here.</p>
+      </div>
       <div class="mode-slider" id="creator-chat-mode">
         <button data-chat-mode="coop">🤝 Together</button>
         <button data-chat-mode="vs">⚔️ Chat vs You</button>
       </div>
-      <p class="creator-tip">Your viewers name Pokémon by typing them in your Twitch chat. Works in the Full Pokédex. Leave empty to play solo.</p>
+      <p class="creator-tip">Your viewers name Pokémon by typing them in your live chat, and the top guessers show on screen. Works in the Full Pokédex. Choose Off to play solo.</p>
     </div>
     <p class="creator-tip">Tip: capture this browser window in OBS or your recorder. In vertical mode the game stays inside a 9:16 frame, so crop to it.</p>
     <p class="creator-tip">Face cam split: the game stays inside a 9:8 frame. Crop to it and stack your camera above it, so you don't have to resize the browser by hand.</p>
@@ -8504,7 +8521,20 @@ const Q = (function() {
     v = String(v || '').trim().replace(/^https?:\/\/(www\.)?twitch\.tv\//i, '').replace(/^#/, '').split(/[/?#\s]/)[0];
     return /^[A-Za-z0-9_]{3,25}$/.test(v) ? v.toLowerCase() : '';
   }
-  function chatEnabled() { return !!(creatorCfg && creatorCfg.on && creatorCfg.twitch); }
+  // Sources: 'twitch' (anonymous IRC), 'tikfinity' (TikTok through the TikFinity desktop app on ws://localhost:21213/)
+  // and 'ssn' (TikTok, Instagram, YouTube or Kick through Social Stream Ninja). Same formats as Who's That Pokémon.
+  function chatSrc() {
+    if (!creatorCfg) return 'off';
+    var s = creatorCfg.src || (creatorCfg.twitch ? 'twitch' : 'off');
+    if (s === 'twitch' && !creatorCfg.twitch) return 'off';
+    if (s === 'ssn' && !creatorCfg.ssn) return 'off';
+    return s;
+  }
+  function chatEnabled() { return !!(creatorCfg && creatorCfg.on && chatSrc() !== 'off'); }
+  function chatSrcLabel() {
+    var s = chatSrc();
+    return s === 'twitch' ? '#' + creatorCfg.twitch : s === 'tikfinity' ? 'TikFinity (TikTok)' : 'Social Stream Ninja';
+  }
   function chatVersus() { return chatEnabled() && creatorCfg.chatMode === 'vs'; }
 
   function chatConnect() {
@@ -8512,27 +8542,53 @@ const Q = (function() {
     if (!chatEnabled() || !window.WebSocket) return;
     chat.wanted = true;
     chat.status = 'connecting'; chatRender();
-    var ws;
-    try { ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443'); } catch(e) { chatScheduleRetry(); return; }
+    var ws, src = chatSrc();
+    try {
+      ws = src === 'twitch' ? new WebSocket('wss://irc-ws.chat.twitch.tv:443')
+         : src === 'tikfinity' ? new WebSocket('ws://localhost:21213/')
+         : new WebSocket('wss://io.socialstream.ninja/join/' + encodeURIComponent(creatorCfg.ssn) + '/4');
+    } catch(e) { chatScheduleRetry(); return; }
     chat.ws = ws;
-    ws.onopen = function() {
-      ws.send('CAP REQ :twitch.tv/tags');
-      ws.send('PASS SCHMOOPIIE');
-      ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
-      ws.send('JOIN #' + creatorCfg.twitch);
-    };
-    ws.onmessage = function(ev) {
-      String(ev.data).split('\r\n').forEach(function(line) {
-        if (!line) return;
-        if (line.indexOf('PING') === 0) { ws.send('PONG :tmi.twitch.tv'); return; }
-        if (/ (366|ROOMSTATE) /.test(line) && chat.status !== 'live') { chat.status = 'live'; chat.retry = 0; chatRender(); return; }
-        var m = /^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/.exec(line);
-        if (!m) return;
-        var tags = {};
-        (m[1] || '').split(';').forEach(function(kv) { var i = kv.indexOf('='); if (i > 0) tags[kv.slice(0, i)] = kv.slice(i + 1); });
-        chatGuess(m[3], tags['display-name'] || m[2], tags.color || '');
-      });
-    };
+    if (src === 'twitch') {
+      ws.onopen = function() {
+        ws.send('CAP REQ :twitch.tv/tags');
+        ws.send('PASS SCHMOOPIIE');
+        ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 89999));
+        ws.send('JOIN #' + creatorCfg.twitch);
+      };
+      ws.onmessage = function(ev) {
+        String(ev.data).split('\r\n').forEach(function(line) {
+          if (!line) return;
+          if (line.indexOf('PING') === 0) { ws.send('PONG :tmi.twitch.tv'); return; }
+          if (/ (366|ROOMSTATE) /.test(line) && chat.status !== 'live') { chat.status = 'live'; chat.retry = 0; chatRender(); return; }
+          var m = /^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/.exec(line);
+          if (!m) return;
+          var tags = {};
+          (m[1] || '').split(';').forEach(function(kv) { var i = kv.indexOf('='); if (i > 0) tags[kv.slice(0, i)] = kv.slice(i + 1); });
+          chatGuess(m[3], tags['display-name'] || m[2], tags.color || '');
+        });
+      };
+    } else if (src === 'tikfinity') {
+      ws.onopen = function() { chat.status = 'live'; chat.retry = 0; chatRender(); };
+      ws.onmessage = function(ev) {
+        var d = null;
+        try { d = JSON.parse(ev.data); } catch(e) { return; }
+        if (!d || d.event !== 'chat' || !d.data || !d.data.comment) return;
+        chatGuess(String(d.data.comment), String(d.data.nickname || d.data.uniqueId || 'TikTok'), '');
+      };
+    } else {
+      ws.onopen = function() { chat.status = 'live'; chat.retry = 0; chatRender(); };
+      ws.onmessage = function(ev) {
+        var d = null;
+        try { d = JSON.parse(ev.data); } catch(e) { return; }
+        var msg = d && (d.chatname ? d : (d.content && d.content.chatname ? d.content : null));
+        if (!msg || !msg.chatmessage) return;
+        // Chat text can carry HTML (emotes): read it as plain text without running anything
+        var text = new DOMParser().parseFromString('<body>' + String(msg.chatmessage), 'text/html').body.textContent || '';
+        var name = new DOMParser().parseFromString('<body>' + String(msg.chatname), 'text/html').body.textContent || '';
+        chatGuess(text, name || 'Chat', msg.nameColor || '');
+      };
+    }
     ws.onclose = function() { if (chat.ws === ws) { chat.ws = null; if (chat.wanted) chatScheduleRetry(); } };
     ws.onerror = function() { try { ws.close(); } catch(e) {} };
   }
@@ -8594,7 +8650,7 @@ const Q = (function() {
     if (!chatEnabled()) { el.innerHTML = ''; return; }
     var esc = function(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
     var label = { connecting: t('Connecting…'), live: t('Live'), retry: t('Reconnecting…'), off: t('Offline') }[chat.status] || '';
-    var html = '<div class="cc-head"><span class="cc-dot cc-' + chat.status + '"></span><span class="cc-chan">#' + esc(creatorCfg.twitch) + '</span><span class="cc-status">' + esc(label) + '</span></div>';
+    var html = '<div class="cc-head"><span class="cc-dot cc-' + chat.status + '"></span><span class="cc-chan">' + esc(chatSrcLabel()) + '</span><span class="cc-status">' + esc(label) + '</span></div>';
     if (chatVersus()) {
       var chatN = 0;
       chat.claims.forEach(function(i) { if (foundSet.has(i)) chatN++; });
@@ -8615,7 +8671,7 @@ const Q = (function() {
   // ── Creator mode: big, steady layout for YouTubers, TikTokers and streamers ──
   // One fixed top bar (no separate scrolling tab bar), a big input, a spotlight on the last
   // Pokémon named, milestone celebrations, and a 9:16 frame for vertical video.
-  var creatorCfg = { on: false, orient: 'h', celebrate: true, combo: true, evo: true, spotlight: true, bigpop: true, twitch: '', chatMode: 'coop' };
+  var creatorCfg = { on: false, orient: 'h', celebrate: true, combo: true, evo: true, spotlight: true, bigpop: true, twitch: '', ssn: '', src: '', chatMode: 'coop' };
   try { var _cc = JSON.parse(localStorage.getItem('nea_creator')); if (_cc) creatorCfg = Object.assign(creatorCfg, _cc); } catch(e) {}
   var creatorUrl = null;
   try { creatorUrl = new URLSearchParams(location.search).get('creator'); } catch(e) {}
@@ -8656,12 +8712,20 @@ const Q = (function() {
     $('tog-creator-spot').classList.toggle('on', creatorCfg.spotlight);
     $('tog-creator-bigpop').classList.toggle('on', creatorCfg.bigpop);
     document.querySelectorAll('[data-chat-mode]').forEach(function(btn) { btn.classList.toggle('active', btn.dataset.chatMode === creatorCfg.chatMode); });
+    var src = creatorSetupSrc || 'off';
+    document.querySelectorAll('[data-creator-src]').forEach(function(btn) { btn.classList.toggle('active', btn.dataset.creatorSrc === src); });
+    document.querySelectorAll('[data-creator-src-panel]').forEach(function(p) { p.hidden = p.dataset.creatorSrcPanel !== src; });
+    $('creator-chat-mode').hidden = src === 'off';
   }
+  var creatorSetupSrc = 'off';
   function creatorOpenSetup() {
     $('settings-panel').classList.remove('open');
+    creatorSetupSrc = creatorCfg.src || (creatorCfg.twitch ? 'twitch' : 'off');
     creatorSetupRender();
     $('creator-twitch').value = creatorCfg.twitch || '';
     $('creator-twitch').classList.remove('invalid');
+    $('creator-ssn').value = creatorCfg.ssn || '';
+    $('creator-ssn').classList.remove('invalid');
     $('creator-overlay').classList.add('active');
   }
 
@@ -8825,18 +8889,27 @@ const Q = (function() {
   document.querySelectorAll('[data-chat-mode]').forEach(function(btn) {
     btn.addEventListener('click', function() { creatorCfg.chatMode = btn.dataset.chatMode; creatorSetupRender(); });
   });
+  document.querySelectorAll('[data-creator-src]').forEach(function(btn) {
+    btn.addEventListener('click', function() { creatorSetupSrc = btn.dataset.creatorSrc; creatorSetupRender(); });
+  });
   $('creator-start').addEventListener('click', function() {
+    var src = creatorSetupSrc;
     var rawChannel = $('creator-twitch').value.trim();
     var channel = chatCleanChannel(rawChannel);
-    if (rawChannel && !channel) { $('creator-twitch').classList.add('invalid'); $('creator-twitch').focus(); return; }
+    var ssn = $('creator-ssn').value.trim().replace(/[^A-Za-z0-9_-]/g, '');
+    if (src === 'twitch' && !channel) { $('creator-twitch').classList.add('invalid'); $('creator-twitch').focus(); return; }
+    if (src === 'ssn' && !ssn) { $('creator-ssn').classList.add('invalid'); $('creator-ssn').focus(); return; }
     $('creator-twitch').classList.remove('invalid');
-    var newChannel = channel !== creatorCfg.twitch;
+    $('creator-ssn').classList.remove('invalid');
+    var before = chatSrc() + '|' + creatorCfg.twitch + '|' + creatorCfg.ssn;
     creatorCfg.on = true;
-    creatorCfg.twitch = channel;
+    creatorCfg.src = src;
+    if (rawChannel === '' || channel) creatorCfg.twitch = channel;
+    creatorCfg.ssn = ssn;
     creatorSave(); creatorApply();
-    if (newChannel) chatResetScores();
+    if (chatSrc() + '|' + creatorCfg.twitch + '|' + creatorCfg.ssn !== before) chatResetScores();
     chatSync();
-    if (channel) track('chat_plays', { action: 'connect', mode: creatorCfg.chatMode });
+    if (chatEnabled()) track('chat_plays', { action: 'connect', mode: creatorCfg.chatMode, chat: chatSrc() });
     $('creator-overlay').classList.remove('active');
     track('creator_mode', { action: 'start', orientation: creatorCfg.orient === 'v' ? 'vertical' : 'horizontal',
                             celebrations: creatorCfg.celebrate, combo: creatorCfg.combo, evo_notices: creatorCfg.evo, spotlight: creatorCfg.spotlight });

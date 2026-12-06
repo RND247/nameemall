@@ -567,4 +567,6 @@ window.NEA_UI = {
   "📺 Stream it": "📺 直播用",
   "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "TikTok LIVE：在這台電腦上保持 TikFinity 桌面應用程式開啟並連線到你的直播。這裡不需要貼上任何內容。如果瀏覽器要求存取區域網路裝置，請允許。",
   "A-Z": "按名稱",
+  "Live Chat Plays (optional)": "直播聊天一起玩（選用）",
+  "Your viewers name Pokémon by typing them in your live chat, and the top guessers show on screen. Works in the Full Pokédex. Choose Off to play solo.": "觀眾在你的直播聊天中輸入寶可夢名字即可作答，猜中最多的觀眾會顯示在螢幕上。適用於完整圖鑑。選擇關閉即可單人遊玩。",
 };

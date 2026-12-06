@@ -567,4 +567,6 @@ window.NEA_UI = {
   "📺 Stream it": "📺 Mandalo in live",
   "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "Per TikTok LIVE: tieni aperta l'app desktop di TikFinity su questo computer, collegata alla tua live. Non serve incollare niente. Se il browser chiede l'accesso ai dispositivi della rete locale, consentilo.",
   "A-Z": "A-Z",
+  "Live Chat Plays (optional)": "La chat dal vivo gioca (facoltativo)",
+  "Your viewers name Pokémon by typing them in your live chat, and the top guessers show on screen. Works in the Full Pokédex. Choose Off to play solo.": "I tuoi spettatori nominano i Pokémon scrivendoli nella tua chat dal vivo, e i migliori indovini appaiono sullo schermo. Funziona nel Pokédex completo. Scegli Off per giocare da solo.",
 };

@@ -567,4 +567,6 @@ window.NEA_UI = {
   "📺 Stream it": "📺 방송하기",
   "For TikTok LIVE: keep the TikFinity desktop app open on this computer and connected to your live. Nothing to paste here. If your browser asks to access devices on your local network, allow it.": "TikTok LIVE의 경우: 이 컴퓨터에서 TikFinity 데스크톱 앱을 켜 두고 라이브에 연결해 두세요. 여기에 붙여 넣을 것은 없습니다. 브라우저가 로컬 네트워크 기기 접근을 요청하면 허용하세요.",
   "A-Z": "가나다순",
+  "Live Chat Plays (optional)": "라이브 채팅 참여 (선택)",
+  "Your viewers name Pokémon by typing them in your live chat, and the top guessers show on screen. Works in the Full Pokédex. Choose Off to play solo.": "시청자가 라이브 채팅에 포켓몬 이름을 쓰면 정답으로 인정되고, 상위 참여자가 화면에 표시돼요. 전체 도감에서 작동해요. 혼자 하려면 끄기를 선택하세요.",
 };
