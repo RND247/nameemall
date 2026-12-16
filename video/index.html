@@ -57,7 +57,9 @@
   var SPRITE_RAW = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
   var CRY_RAW = 'https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/';
   var W = 1080, H = 1920, FPS = 30;
-  var INTRO = 2.2, GUESS = 3.0, REVEAL = 1.6, OUTRO = 3.4, N = 5;
+  // No text intro: the first silhouette is on screen from the very first frame (that first second decides
+  // whether people swipe away). The header already says "Can you name all 5?".
+  var INTRO = 0, GUESS = 3.0, REVEAL = 1.6, OUTRO = 3.4, N = 5;
   var TOTAL = INTRO + N * (GUESS + REVEAL) + OUTRO;
   var MIN_PLAYERS_FOR_STATS = 20;
 
@@ -191,7 +193,7 @@
       header(state);
       if (local < GUESS) {
         stage(cx, cy, 420, false);
-        var pop = ease(local / 0.35);
+        var pop = i === 0 ? 1 : ease(local / 0.35);   // the first one is fully there at frame 0
         drawMon(sp, 'sil', cx, cy, 550 * (0.85 + 0.15 * pop), pop);
         var left = Math.ceil(GUESS - local);
         // Countdown ring
@@ -283,8 +285,6 @@
     var cries = await Promise.all((st.cryBufs || []).map(function (b) {
       return b ? ac.decodeAudioData(b.slice(0)).catch(function () { return null; }) : null;
     }));
-    tone(ac, out, start + 0.05, 523.25, 0.25, 'triangle', 0.25);           // intro pop
-    tone(ac, out, start + 0.18, 783.99, 0.35, 'triangle', 0.22);
     var slot = GUESS + REVEAL;
     for (var i = 0; i < N; i++) {
       var g0 = start + INTRO + i * slot;
@@ -336,7 +336,10 @@
     var done = new Promise(function (res) { rec.onstop = res; });
     var aStart = ac.currentTime + 0.25;
     var criesOk = await schedule(ac, dest, aStart, state);
+    // Draw the first silhouette and let it reach the screen before recording, so the video's first
+    // frame (the cover on Instagram and TikTok) is never a leftover preview or an empty frame
     frame(0, state);
+    await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
     rec.start(250);
     while (ac.currentTime < aStart) await new Promise(function (r) { setTimeout(r, 5); });
     var t0 = performance.now() - (ac.currentTime - aStart) * 1000;
