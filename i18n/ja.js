@@ -607,4 +607,8 @@ window.NEA_UI = {
   "Play a Christmas Daily (Dec 19 to 25)": "クリスマスのデイリーをプレイ（12月19日〜25日）",
   "Christmas Delibird": "クリスマスのデリバード",
   "🎄 Christmas Dailies, {date}": "🎄 クリスマスのデイリー、{date}",
+  "Keep this page open until they join.": "相手が参加するまで、このページを開いたままにしてください。",
+  "Can't reach the host yet. Ask them to open the game page, and check the code: {code}. Still trying…": "まだホストに接続できません。ホストにゲームのページを開いてもらい、コード {code} を確認してください。再試行中…",
+  "Your networks can't connect yet. Still trying… If it keeps failing, try the same Wi-Fi or switch to mobile data.": "まだネットワーク同士が接続できません。再試行中… うまくいかない場合は、同じWi-Fiかモバイル通信を試してください。",
+  "Your networks couldn't connect. Try the same Wi-Fi, or switch one of you to mobile data.": "ネットワーク同士が接続できませんでした。同じWi-Fiを使うか、どちらかがモバイル通信に切り替えてください。",
 };

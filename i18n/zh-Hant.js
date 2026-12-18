@@ -581,4 +581,8 @@ window.NEA_UI = {
   "Play a Christmas Daily (Dec 19 to 25)": "玩一次聖誕每日挑戰（12 月 19 日至 25 日）",
   "Christmas Delibird": "聖誕信使鳥",
   "🎄 Christmas Dailies, {date}": "🎄 聖誕每日挑戰，{date}",
+  "Keep this page open until they join.": "對方加入前，請保持此頁面開啟。",
+  "Can't reach the host yet. Ask them to open the game page, and check the code: {code}. Still trying…": "暫時無法連線到房主。請對方開啟遊戲頁面，並確認房間代碼：{code}。仍在嘗試…",
+  "Your networks can't connect yet. Still trying… If it keeps failing, try the same Wi-Fi or switch to mobile data.": "你們的網路暫時無法連線。仍在嘗試… 如果一直失敗，請使用同一個 Wi-Fi 或改用行動數據。",
+  "Your networks couldn't connect. Try the same Wi-Fi, or switch one of you to mobile data.": "你們的網路無法連線。請使用同一個 Wi-Fi，或讓其中一人改用行動數據。",
 };

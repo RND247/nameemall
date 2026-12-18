@@ -581,4 +581,8 @@ window.NEA_UI = {
   "Play a Christmas Daily (Dec 19 to 25)": "Spiel ein Weihnachts-Daily (19. bis 25. Dez.)",
   "Christmas Delibird": "Weihnachts-Botogel",
   "🎄 Christmas Dailies, {date}": "🎄 Weihnachts-Dailies, {date}",
+  "Keep this page open until they join.": "Lass diese Seite offen, bis jemand beitritt.",
+  "Can't reach the host yet. Ask them to open the game page, and check the code: {code}. Still trying…": "Der Host ist noch nicht erreichbar. Bitte ihn, die Spielseite zu öffnen, und prüfe den Code: {code}. Wir versuchen es weiter…",
+  "Your networks can't connect yet. Still trying… If it keeps failing, try the same Wi-Fi or switch to mobile data.": "Eure Netzwerke können sich noch nicht verbinden. Wir versuchen es weiter… Falls es nicht klappt, nutzt dasselbe WLAN oder mobile Daten.",
+  "Your networks couldn't connect. Try the same Wi-Fi, or switch one of you to mobile data.": "Eure Netzwerke konnten sich nicht verbinden. Nutzt dasselbe WLAN, oder einer von euch wechselt zu mobilen Daten.",
 };

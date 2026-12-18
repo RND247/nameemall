@@ -581,4 +581,8 @@ window.NEA_UI = {
   "Play a Christmas Daily (Dec 19 to 25)": "크리스마스 데일리 플레이 (12월 19일~25일)",
   "Christmas Delibird": "크리스마스 딜리버드",
   "🎄 Christmas Dailies, {date}": "🎄 크리스마스 데일리, {date}",
+  "Keep this page open until they join.": "상대가 참가할 때까지 이 페이지를 열어 두세요.",
+  "Can't reach the host yet. Ask them to open the game page, and check the code: {code}. Still trying…": "아직 호스트에 연결할 수 없어요. 호스트에게 게임 페이지를 열어 달라고 하고 코드 {code}을(를) 확인하세요. 계속 시도 중…",
+  "Your networks can't connect yet. Still trying… If it keeps failing, try the same Wi-Fi or switch to mobile data.": "아직 두 네트워크가 연결되지 않아요. 계속 시도 중… 계속 실패하면 같은 Wi-Fi나 모바일 데이터를 사용해 보세요.",
+  "Your networks couldn't connect. Try the same Wi-Fi, or switch one of you to mobile data.": "두 네트워크를 연결하지 못했어요. 같은 Wi-Fi를 쓰거나 한 명이 모바일 데이터로 바꿔 보세요.",
 };
