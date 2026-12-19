@@ -4,8 +4,10 @@
 Run from the repo root:  python3 build_landing.py
 Each page has its own title, description, intro, FAQ and a Play button that opens the game
 preset to that mode (/?gens=N, /?hint=1, /#daily, /#multi).
+The main pages also exist in Japanese, Spanish and French (texts in landing_i18n.py).
 """
-import json, html, os, datetime
+import json, html, os, datetime, re
+import landing_i18n as L10N
 
 SITE = 'https://nameemall.com/'
 GA = 'G-1NZMHCPJ9C'
@@ -357,10 +359,35 @@ def grid(exclude=None):
 
 BRAND_NOTE = '<div class="brand-note"><div>This quiz is part of <a href="/">NameEmAll</a>, the free game where you name all 1025 Pokémon. <a href="/">Play the full Pokédex quiz →</a></div></div>'
 
+def path_of(lang, slug):
+    return f'/{slug}/' if lang == 'en' else f'/{lang}/{slug}/'
+
+def hreflang(slug):
+    """Tell search engines which pages are the same page in another language."""
+    if slug not in TRANSLATED:
+        return ''
+    tags = [(l, path_of(l, slug)) for l in ('en',) + L10N.LANGS] + [('x-default', path_of('en', slug))]
+    return ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{SITE}{h[1:]}">' for l, h in tags)
+
+def lang_links(p):
+    """Visible links to the same page in the other languages."""
+    if p['slug'] not in TRANSLATED:
+        return ''
+    cur = p.get('lang', 'en')
+    return '<p class="note">🌍 ' + ' · '.join(
+        f'<a href="{path_of(l, p["slug"])}" hreflang="{l}" lang="{l}">{L10N.LANG_NAMES[l]}</a>' for l in ('en',) + L10N.LANGS if l != cur) + '</p>'
+
 def page(p, body, jsonld):
-    url = SITE + p['slug'] + '/'
+    lang = p.get('lang', 'en')
+    url = SITE + path_of(lang, p['slug'])[1:]
+    ui = L10N.UI.get(lang)
+    home = '/' if lang == 'en' else f'/?lang={lang}'
+    brand = BRAND_NOTE if lang == 'en' else f'<div class="brand-note"><div>{ui["brand"]}</div></div>'
+    legal = 'NameEmAll is a free fan-made quiz. It is not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and sprites are trademarks of their respective owners.' if lang == 'en' else ui['legal']
+    links = '<a href="/">Play NameEmAll</a> · <a href="/pokemon-quizzes/">All quizzes</a> · <a href="/press/">Press kit</a>' if lang == 'en' else \
+        f'<a href="{home}">{ui["play"]}</a> · <a href="/{lang}/pokemon-quizzes/">{ui["all"]}</a>'
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -368,7 +395,7 @@ def page(p, body, jsonld):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());var ga={{}};try{{var q=new URLSearchParams(location.search).get('internal');if(q==='1')localStorage.setItem('nea_internal','1');if(q==='0')localStorage.removeItem('nea_internal');if(localStorage.getItem('nea_internal')==='1'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))ga.traffic_type='internal';}}catch(e){{}}gtag('config','{GA}',ga);</script>
 <title>{esc(p['title'])}</title>
 <meta name="description" content="{esc(p['description'])}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{hreflang(p["slug"])}
 <meta property="og:site_name" content="NameEmAll">
 <meta property="og:title" content="{esc(p['h1'])}">
 <meta property="og:description" content="{esc(p['description'])}">
@@ -385,15 +412,15 @@ def page(p, body, jsonld):
 <style>{CSS}</style>
 </head>
 <body>
-<div class="top"><a href="/">Name<span>'Em All</span></a></div>
-{'' if p.get('no_brand_note') else BRAND_NOTE}
+<div class="top"><a href="{home}">Name<span>'Em All</span></a></div>
+{'' if p.get('no_brand_note') else brand}
 <main>
 {body}
 </main>
 <footer>
-NameEmAll is a free fan-made quiz. It is not affiliated with Nintendo, Game Freak, Creatures or The Pokémon Company. Pokémon names and sprites are trademarks of their respective owners.
-Data: <a href="https://pokeapi.co">PokéAPI</a>.
-<br><a href="/">Play NameEmAll</a> · <a href="/pokemon-quizzes/">All quizzes</a> · <a href="/press/">Press kit</a>
+{legal}
+{'Data' if lang == 'en' else ui['data']}: <a href="https://pokeapi.co">PokéAPI</a>.
+<br>{links}
 </footer>
 </body>
 </html>
@@ -416,6 +443,8 @@ def build(p):
     parts += [f'<p>{esc(t)}</p>' for t in p['intro']]
     parts.append(f'<a class="play" href="{esc(p["play"])}">{esc(p["play_label"])}</a>')
     parts.append('<p class="note">Free, no sign-up, works on phone and desktop. Also in 日本語, 繁體中文, 简体中文, 한국어, Français, Deutsch, Español, Italiano and עברית.</p>')
+    if p['slug'] in TRANSLATED:
+        parts.append(lang_links(p))
     parts.append('<h2>How it works</h2><ul class="how">' + ''.join(f'<li>{esc(t)}</li>' for t in p['how']) + '</ul>')
     if p.get('list'):
         label, mons = p['list']
@@ -477,6 +506,7 @@ def build_hub():
         f'<div class="crumbs"><a href="/">NameEmAll</a></div>',
         f'<h1>{esc(p["h1"])}</h1>',
         '<p>Can you name every Pokémon? Start with the full 1025-Pokémon Pokédex, focus on a single generation, or try one of the special modes. Every quiz is free and runs right in your browser.</p>',
+        lang_links(p),
         grid(),
     ])
     jsonld = {"@context": "https://schema.org", "@graph": [webpage(p), breadcrumb(p), {
@@ -484,15 +514,96 @@ def build_hub():
             {"@type": "ListItem", "position": i + 1, "url": SITE + q['slug'] + '/', "name": q['h1']} for i, q in enumerate(PAGES)]}]}
     return page(p, body, jsonld)
 
+# ── Japanese, Spanish and French pages ──
+TYPE_IDS = {th['type']: set(th['ids']) for th in THEMES if th.get('type')}
+THEME_OF = {'starter-pokemon-quiz': 'starters', 'legendary-pokemon-quiz': 'legendary'}
+
+def localized_pages(lang):
+    nm, type_names = L10N.load_names(lang)
+    size = {k: len(next(th['ids'] for th in THEMES if th['slug'] == k)) for k in THEME_OF.values()}
+    out = []
+    for g, region, *_, starters, _legends in GENS:
+        mons = gen_list(region)
+        ids = {m['id'] for m in mons}
+        top = sorted(((len(ids & t), k) for k, t in TYPE_IDS.items()), reverse=True)[:3]
+        out.append(dict(L10N.gen_page(lang, g, mons, starters, [(type_names[k], c) for c, k in top], nm),
+                        slug=f'gen-{g}-pokemon-quiz', play=f'/?lang={lang}&gens={g}', sprites=starters, mons=mons))
+    for slug, txt in L10N.PAGES[lang].items():
+        p = dict(L10N.fill(txt, **size), slug=slug)
+        if slug in THEME_OF:
+            mons = list_ids(next(th['ids'] for th in THEMES if th['slug'] == THEME_OF[slug]))
+            p.update(mons=mons, play=f'/?lang={lang}&theme={THEME_OF[slug]}', sprites=tuple(m['id'] for m in mons[:3]))
+        elif slug != HUB['slug']:
+            en = next(q for q in PAGES if q['slug'] == slug)
+            p.update(play=en['play'].replace('/?', f'/?lang={lang}&').replace('/#', f'/?lang={lang}#'), sprites=en['sprites'])
+        out.append(p)
+    return [dict(L10N.localize(lang, {k: v for k, v in p.items() if k != 'mons'}), lang=lang, mons=p.get('mons')) for p in out], nm
+
+def build_localized(p, pages, nm):
+    lang = p['lang']
+    ui = L10N.localize(lang, L10N.UI[lang])
+    hub = p['slug'] == HUB['slug']
+    home = f'/?lang={lang}'
+    cards = [(home, *ui['home_card'])] + [(path_of(lang, q['slug']), *q['card']) for q in pages if q['slug'] not in (p['slug'], HUB['slug'])]
+    grid_html = '<div class="grid">' + ''.join(f'<a href="{h}"><b>{esc(a)}</b><small>{esc(b)}</small></a>' for h, a, b in cards) + '</div>'
+    crumbs = f'<a href="{home}">NameEmAll</a>' + ('' if hub else f' › <a href="{path_of(lang, HUB["slug"])}">{esc(ui["quizzes"])}</a>')
+    parts = [f'<div class="crumbs">{crumbs}</div>', f'<h1>{esc(p["h1"])}</h1>']
+    if not hub:
+        parts.append('<div class="sprites">' + ''.join(
+            f'<img src="{by_id[i]["s"]}" alt="{esc(nm[i])}" width="84" height="84" loading="lazy">' for i in p['sprites']) + '</div>')
+    parts += [f'<p>{esc(t)}</p>' for t in p['intro']]
+    url = SITE + path_of(lang, p['slug'])[1:]
+    graph = [{"@type": "WebPage", "name": p['h1'], "url": url, "inLanguage": lang,
+              "isPartOf": {"@type": "WebSite", "name": "NameEmAll", "url": SITE}},
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(
+                     [('NameEmAll', SITE + home[1:])] + ([] if hub else [(ui['quizzes'], SITE + path_of(lang, HUB['slug'])[1:])]) + [(p['h1'], url)])]}]
+    if hub:
+        parts += [lang_links(p), grid_html]
+    else:
+        how = p.get('how') or L10N.localize(lang, L10N.HOW_TYPE[lang])
+        parts.append(f'<a class="play" href="{esc(p["play"])}">{esc(p["play_label"])}</a>')
+        parts.append(f'<p class="note">{esc(ui["note"])}</p>' + lang_links(p))
+        parts.append(f'<h2>{esc(ui["how"])}</h2><ul class="how">' + ''.join(f'<li>{esc(t)}</li>' for t in how) + '</ul>')
+        if p['mons']:
+            parts.append(f'<details class="list"><summary>{esc(p["list_label"])}</summary><ol>' +
+                         ''.join(f'<li><span>#{m["id"]}</span> {esc(nm[m["id"]])}</li>' for m in p['mons']) + '</ol></details>')
+        parts.append(f'<h2>{esc(ui["faq"])}</h2><div class="faq">' + ''.join(f'<h3>{esc(q)}</h3><p>{esc(a)}</p>' for q, a in p['faq']) + '</div>')
+        parts.append(f'<h2>{esc(ui["more"])}</h2>' + grid_html)
+        graph.append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p['faq']]})
+    return page(p, '\n'.join(parts), {"@context": "https://schema.org", "@graph": graph})
+
+TRANSLATED = {f'gen-{g[0]}-pokemon-quiz' for g in GENS} | set(L10N.PAGES['ja'])
+
+# Pages whose content did not change keep their date in the sitemap
+OLD_DATES = dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>', open('sitemap.xml').read())) if os.path.exists('sitemap.xml') else {}
+DATES = {}
+
 def write(slug, content):
     os.makedirs(slug, exist_ok=True)
-    with open(os.path.join(slug, 'index.html'), 'w') as f:
-        f.write(content)
+    path = os.path.join(slug, 'index.html')
+    same = os.path.exists(path) and open(path, encoding='utf-8').read() == content
+    url = f'{SITE}{slug}/'
+    DATES[url] = OLD_DATES.get(url, TODAY) if same else TODAY
+    if not same:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(content)
 
 for p in PAGES:
     write(p['slug'], build(p))
 write(HUB['slug'], build_hub())
 write(PRESS['slug'], build_press())
+for lang in L10N.LANGS:
+    pages, nm = localized_pages(lang)
+    assert {p['slug'] for p in pages} == TRANSLATED, lang
+    for p in pages:
+        write(f'{lang}/{p["slug"]}', build_localized(p, pages, nm))
+    # /ja/ on its own leads to that language's quiz list
+    hub_path = path_of(lang, HUB['slug'])
+    write(lang, f'<!DOCTYPE html>\n<html lang="{lang}"><head><meta charset="UTF-8"><title>NameEmAll</title><meta name="robots" content="noindex">'
+                f'<link rel="canonical" href="{SITE}{hub_path[1:]}"><meta http-equiv="refresh" content="0; url={hub_path}"></head>'
+                f'<body><a href="{hub_path}">NameEmAll</a></body></html>\n')
 
 # ── sitemap.xml ──
 alt = lambda: ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}?lang={l}"/>' for l in LANGS) + \
@@ -500,9 +611,15 @@ alt = lambda: ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{
 urls = [f'  <url>\n    <loc>{SITE}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>{alt()}\n  </url>']
 for l in LANGS:
     urls.append(f'  <url>\n    <loc>{SITE}?lang={l}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>{alt()}\n  </url>')
-for slug in [HUB['slug']] + [p['slug'] for p in PAGES] + [PRESS['slug']]:
-    urls.append(f'  <url>\n    <loc>{SITE}{slug}/</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>')
+def alt_pages(slug):
+    return ''.join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{path_of(c, slug)[1:]}"/>'
+                   for l, c in [(x, x) for x in ('en',) + L10N.LANGS] + [('x-default', 'en')]) if slug in TRANSLATED else ''
+listed = [('en', s) for s in [HUB['slug']] + [p['slug'] for p in PAGES] + [PRESS['slug']]] + \
+    [(l, s) for l in L10N.LANGS for s in [HUB['slug']] + sorted(TRANSLATED - {HUB['slug']})]
+for lang, slug in listed:
+    loc = SITE + path_of(lang, slug)[1:]
+    urls.append(f'  <url>\n    <loc>{loc}</loc>\n    <lastmod>{DATES[loc]}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>{alt_pages(slug)}\n  </url>')
 with open('sitemap.xml', 'w') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + '\n'.join(urls) + '\n</urlset>\n')
 
-print(f'Built {len(PAGES) + 1} pages and sitemap.xml ({len(urls)} URLs)')
+print(f'Built {len(listed)} pages and sitemap.xml ({len(urls)} URLs)')

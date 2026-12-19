@@ -2309,6 +2309,7 @@ body.light .event-bar.xmas .event-bar-go .go { color: #b0202c; }
 <footer>
   <div class="lang-row"><label for="lang-select">🌐 <span>Language</span></label> <select id="lang-select" class="lang-select" aria-label="Language"></select></div>
   <div class="quiz-links"><span>More quizzes</span>: <a href="/gen-1-pokemon-quiz/" data-no-i18n>Gen 1</a> · <a href="/gen-2-pokemon-quiz/" data-no-i18n>Gen 2</a> · <a href="/gen-3-pokemon-quiz/" data-no-i18n>Gen 3</a> · <a href="/gen-4-pokemon-quiz/" data-no-i18n>Gen 4</a> · <a href="/gen-5-pokemon-quiz/" data-no-i18n>Gen 5</a> · <a href="/gen-6-pokemon-quiz/" data-no-i18n>Gen 6</a> · <a href="/gen-7-pokemon-quiz/" data-no-i18n>Gen 7</a> · <a href="/gen-8-pokemon-quiz/" data-no-i18n>Gen 8</a> · <a href="/gen-9-pokemon-quiz/" data-no-i18n>Gen 9</a> · <a href="/pokemon-silhouette-quiz/">Silhouettes</a> · <a href="/pokemon-quiz-for-kids/">For kids</a> · <a href="/pokemon-quizzes/">All quizzes</a></div>
+  <script>if (/^(ja|es|fr)$/.test(NEA_LANG)) document.querySelectorAll('.quiz-links a').forEach(function(a) { var h = a.getAttribute('href'); if (h !== '/pokemon-quiz-for-kids/') a.setAttribute('href', '/' + NEA_LANG + h); });</script>
   <div class="fan-note"><span>Fan-made, not affiliated with Nintendo, Game Freak or The Pokémon Company.</span></div>
   Data: <a href="https://pokeapi.co" target="_blank">PokéAPI</a>
   · Inspired by <a href="https://pkmnquiz.com" target="_blank">pkmnquiz.com</a>

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://nameemall.com/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -19,7 +19,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=ja</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -36,7 +36,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=zh-Hant</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -53,7 +53,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=zh-Hans</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=ko</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -87,7 +87,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=fr</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -104,7 +104,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=de</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -121,7 +121,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=es</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -138,7 +138,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=it</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -155,7 +155,7 @@
   </url>
   <url>
     <loc>https://nameemall.com/?lang=he</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/?lang=ja"/>
@@ -172,75 +172,135 @@
   </url>
   <url>
     <loc>https://nameemall.com/pokemon-quizzes/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quizzes/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-1-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-2-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-3-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-4-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-5-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-6-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-7-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-8-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/gen-9-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/pokemon-silhouette-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/daily-pokemon-game/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/daily-pokemon-game/"/>
   </url>
   <url>
     <loc>https://nameemall.com/pokemon-quiz-for-kids/</loc>
@@ -250,9 +310,14 @@
   </url>
   <url>
     <loc>https://nameemall.com/pokemon-quiz-with-friends/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
   </url>
   <url>
     <loc>https://nameemall.com/pokemon-quiz-for-streamers/</loc>
@@ -262,15 +327,25 @@
   </url>
   <url>
     <loc>https://nameemall.com/starter-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/starter-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/legendary-pokemon-quiz/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/legendary-pokemon-quiz/"/>
   </url>
   <url>
     <loc>https://nameemall.com/mythical-pokemon-quiz/</loc>
@@ -421,5 +496,500 @@
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/pokemon-quizzes/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quizzes/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/daily-pokemon-game/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/daily-pokemon-game/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-1-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-2-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-3-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-4-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-5-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-6-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-7-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-8-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/gen-9-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/legendary-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/pokemon-quiz-with-friends/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/pokemon-silhouette-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/ja/starter-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/starter-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/pokemon-quizzes/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quizzes/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/daily-pokemon-game/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/daily-pokemon-game/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-1-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-2-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-3-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-4-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-5-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-6-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-7-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-8-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/gen-9-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/legendary-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/pokemon-quiz-with-friends/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/pokemon-silhouette-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/es/starter-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/starter-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/pokemon-quizzes/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quizzes/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quizzes/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/daily-pokemon-game/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/daily-pokemon-game/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/daily-pokemon-game/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-1-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-1-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-1-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-2-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-2-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-2-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-3-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-3-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-3-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-4-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-4-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-4-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-5-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-5-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-5-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-6-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-6-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-6-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-7-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-7-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-7-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-8-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-8-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-8-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/gen-9-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/gen-9-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/gen-9-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/legendary-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/legendary-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/legendary-pokemon-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/pokemon-quiz-with-friends/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-quiz-with-friends/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-quiz-with-friends/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/pokemon-silhouette-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/pokemon-silhouette-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/pokemon-silhouette-quiz/"/>
+  </url>
+  <url>
+    <loc>https://nameemall.com/fr/starter-pokemon-quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://nameemall.com/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://nameemall.com/ja/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nameemall.com/es/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nameemall.com/fr/starter-pokemon-quiz/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nameemall.com/starter-pokemon-quiz/"/>
   </url>
 </urlset>
