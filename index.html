@@ -4313,7 +4313,8 @@ const Q = (function() {
       get role() { return duelRole; }, set role(v) { duelRole = v; },
       get active() { return duelActive; }, get settings() { return duelSettings; },
       start: function(d) { duelStart(d); }, onMessage: function(m) { duelOnMessage(m); },
-      syncMsg: function() { return duelSyncMsg(); }, wait: function() { duelWaitReconnect(); }
+      syncMsg: function() { return duelSyncMsg(); }, wait: function() { duelWaitReconnect(); },
+      liveState: function() { return duelLiveState(); }, merge: function(st, trust) { duelMerge(st, trust); }
     },
     coop: {
       prefix: 'nea-c-', hostRole: 'host', guestRole: 'guest', createLabel: 'Create Room',
@@ -4324,7 +4325,8 @@ const Q = (function() {
       get role() { return coopRole; }, set role(v) { coopRole = v; },
       get active() { return coopActive; }, get settings() { return coopSettings; },
       start: function(d) { coopStart(d); }, onMessage: function(m) { coopOnMessage(m); },
-      syncMsg: function() { return coopSyncMsg(); }, wait: function() { coopWaitReconnect(); }
+      syncMsg: function() { return coopSyncMsg(); }, wait: function() { coopWaitReconnect(); },
+      liveState: function() { return coopLiveState(); }, merge: function(st, trust) { coopMerge(st, trust); }
     }
   };
   var ROOM_JOIN_MS = 90000;   // how long a guest keeps looking for the host
@@ -4384,7 +4386,7 @@ const Q = (function() {
       var m = ROOM[mode], peer = m.peer;
       if (!peer || peer.destroyed) return;
       // After a long time in the background the socket can look open but be dead: register the waiting room again
-      if (away > 10000 && !m.active && !m.conn && m.role === m.hostRole && peer.open) { try { peer.disconnect(); } catch(e) {} }
+      if (away > 10000 && (m.active ? disconnectWaiting : !m.conn && m.role === m.hostRole) && peer.open) { try { peer.disconnect(); } catch(e) {} }
       roomWake(mode, peer);
     });
   }
@@ -4427,6 +4429,12 @@ const Q = (function() {
         m.conn = conn;
         if (old) { try { old.close(); } catch(e) {} }
         saveRoomSession(mode, m.roomId, m.role);
+        if (msg.live) {
+          // Their page never closed: swap what each side missed instead of rebuilding the board
+          conn.send({ type: 'live', state: m.liveState() });
+          roomResume(mode, msg.live, false);
+          return;
+        }
         conn.send(m.syncMsg());
         if (disconnectWaiting) hideDisconnectOverlay(); else startHeartbeat();
       });
@@ -4594,13 +4602,58 @@ const Q = (function() {
     }, ROOM_JOIN_MS);
   }
 
+  // The connection dropped mid-game. The host listens and the guest calls back, until one of them quits.
   function roomWaitReconnect(mode) {
     stopHeartbeat();
     showDisconnectOverlay();
-    var peer = ROOM[mode].peer;
+    var m = ROOM[mode], peer = m.peer;
     if (!peer || peer.destroyed) return;
     roomAccept(mode, peer);
+    // The server link usually died with the same network drop without noticing: register again
+    if (peer.open) { try { peer.disconnect(); } catch(e) {} }
     roomWake(mode, peer);
+    if (m.role === m.guestRole && m.conn) roomCallBack(mode, peer, m.conn);
+  }
+  function roomCallBack(mode, peer, lost) {
+    var m = ROOM[mode], attempt = null, triedAt = 0;
+    clearInterval(m.calling);
+    function call() {
+      if (m.peer !== peer || !m.active || !disconnectWaiting || m.conn !== lost) { clearInterval(m.calling); return; }
+      if (!peer.open || (attempt && Date.now() - triedAt < 8000)) return;
+      if (attempt) { try { attempt.close(); } catch(e) {} }
+      var conn = attempt = peer.connect(lost.peer, { reliable: true });
+      triedAt = Date.now();
+      conn.on('open', function() {
+        if (m.peer !== peer || !m.active || !disconnectWaiting || attempt !== conn || m.conn !== lost) { try { conn.close(); } catch(e) {} return; }
+        m.conn = conn;
+        saveRoomSession(mode, m.roomId, m.role);
+        conn.send({ type: 'rejoin', role: m.role, live: m.liveState() });
+        setTimeout(function() { if (m.conn === conn && m.active && disconnectWaiting) m.wait(); }, 8000); // no answer: call again
+      });
+      conn.on('data', function(msg) {
+        if (conn !== m.conn) return;
+        if (msg.type === 'live') { roomResume(mode, msg.state, true); return; }
+        m.onMessage(msg);
+        if (msg.type === 'sync' && disconnectWaiting) hideDisconnectOverlay();
+      });
+      conn.on('close', function() { if (conn === m.conn && m.active) m.wait(); });
+      conn.on('error', function() { if (attempt === conn) attempt = null; });
+    }
+    call();
+    m.calling = setInterval(call, 1000);
+  }
+  // Both sides are back: take over what the other did during the gap. The guest follows the host's clock.
+  function roomResume(mode, st, fromHost) {
+    var m = ROOM[mode];
+    if (fromHost) {
+      elapsedMs = st.elapsedMs;
+      if (timerRunning) startTime = Date.now() - elapsedMs;
+      if (countdownInterval && st.countdownRemaining > 0) countdownEndTime = Date.now() + st.countdownRemaining;
+    }
+    $('pause-overlay').classList.remove('active');
+    if (disconnectWaiting) hideDisconnectOverlay(); else startHeartbeat();
+    m.merge(st, fromHost);
+    if (st.finish && m.active) m.onMessage({ type: 'finish' });
   }
 
   // ── Duel Mode ──
@@ -5116,6 +5169,26 @@ const Q = (function() {
       duelBlue: Array.from(duelBlue), duelRed: Array.from(duelRed), duelOwner: duelOwner,
       elapsedMs: elapsedMs, countdownRemaining: countdownRem
     };
+  }
+
+  function duelLiveState() {
+    var st = duelSyncMsg();
+    return { owner: duelOwner, elapsedMs: st.elapsedMs, countdownRemaining: st.countdownRemaining, finish: duelFinishMe };
+  }
+  // If both named the same Pokémon during the gap, the host's board decides who was first
+  function duelMerge(st, fromHost) {
+    Object.keys(st.owner).forEach(function(key) {
+      var idx = +key, owner = st.owner[key], card = $('c' + idx);
+      if (!card || (duelOwner[idx] && (!fromHost || duelOwner[idx] === owner))) return;
+      duelOwner[idx] = owner;
+      duelBlue.delete(idx); duelRed.delete(idx);
+      (owner === 'blue' ? duelBlue : duelRed).add(idx);
+      if (duelMyRevealed.has(idx)) {
+        card.classList.toggle('duel-blue', owner === 'blue');
+        card.classList.toggle('duel-red', owner === 'red');
+      } else duelRevealCard(idx, owner, false);
+    });
+    duelUpdateScore();
   }
 
   function duelRebuildFromSync(msg) {
@@ -6717,6 +6790,15 @@ const Q = (function() {
       coopRevealed: Array.from(coopRevealed),
       elapsedMs: elapsedMs, countdownRemaining: countdownRem
     };
+  }
+
+  function coopLiveState() {
+    var st = coopSyncMsg();
+    return { revealed: st.coopRevealed, elapsedMs: st.elapsedMs, countdownRemaining: st.countdownRemaining, finish: coopFinishMe };
+  }
+  function coopMerge(st) {
+    var missed = st.revealed.filter(function(idx) { return !coopRevealed.has(idx); });
+    if (missed.length) coopOnMessage({ type: 'reveal', indices: missed });
   }
 
   function coopRebuildFromSync(msg) {
@@ -9803,7 +9885,9 @@ const Q = (function() {
     }, 0);
 
     peer.on('open', function() {
-      if (cancelled) return;
+      if (cancelled || connected) return; // registered again later on: the game is already back
+      clearInterval(retryInterval);
+      clearTimeout(retryTimeout);
       $(statusId).textContent = 'Connected. Looking for the other player…';
 
       function tryConnect() {
@@ -9852,17 +9936,11 @@ const Q = (function() {
       }, 30000);
     });
 
+    roomKeepOnline(mode, peer);
     peer.on('error', function(err) {
-      if (cancelled) return;
-      if (err.type === 'peer-unavailable') return;
-      $(statusId).textContent = t('Error: {msg}', { msg: err.type + '. ' + (err.message || '') });
-    });
-
-    peer.on('disconnected', function() {
-      if (!cancelled) {
-        $(statusId).textContent = 'Lost connection to server. Reconnecting…';
-        try { peer.reconnect(); } catch(e) {}
-      }
+      var st = $(statusId);
+      if (cancelled || connected || !st || err.type === 'peer-unavailable') return;
+      st.textContent = t('Error: {msg}', { msg: err.type + '. ' + (err.message || '') });
     });
   }
 
