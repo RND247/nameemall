@@ -5,6 +5,7 @@
 //   GET  /v1/daily/counts   ?day=N  players per mode (lobby)
 //   POST /v1/transfer       store an encrypted progress snapshot for 24h (body {id, data})
 //   GET  /v1/transfer/:id   fetch it on another device
+//   GET  /v1/coop/:code  WebSocket into a Co-Op room (?new=1 to create it), see coop.js
 //   GET  /health
 //
 // Everything is anonymous: the browser sends a random player ID. Raw IPs are never stored;
@@ -13,6 +14,9 @@
 // Cron (wrangler.toml [triggers]): posts the daily "Daily #N is live" + yesterday's recap to Discord.
 
 import { postDaily } from './discord.js';
+import { CoopRoom, CODE_RE } from './coop.js';
+
+export { CoopRoom };
 
 const EPOCH_MS = Date.UTC(2026, 3, 30); // Daily #1 = 2026-04-30
 const MODES = { mini: 5, midi: 30 };
@@ -37,6 +41,7 @@ export default {
       if (url.pathname === '/v1/daily/counts' && request.method === 'GET') return await getCounts(url, env, cors);
       if (url.pathname === '/v1/transfer' && request.method === 'POST') return await putTransfer(request, env, cors);
       if (url.pathname.startsWith('/v1/transfer/') && request.method === 'GET') return await getTransfer(url, request, env, cors);
+      if (url.pathname.startsWith('/v1/coop/')) return await enterCoop(url, request, env, cors);
       return json({ error: 'not_found' }, 404, cors);
     } catch (err) {
       console.error(err && err.stack || err);
@@ -207,7 +212,7 @@ async function getCounts(url, env, cors) {
 // so nothing stored here can be read without the code the player was shown.
 const TRANSFER_TTL_MS = 24 * 3600 * 1000;
 const TRANSFER_MAX_BYTES = 300000;
-const TRANSFER_LIMITS = { put: 20, get: 60 };   // per network per day
+const TRANSFER_LIMITS = { put: 20, get: 60, room: 100 };   // per network per day (room: new Co-Op rooms)
 const TRANSFER_ID_RE = /^[a-f0-9]{64}$/;
 
 async function transferHit(request, env, kind) {
@@ -241,4 +246,19 @@ async function getTransfer(url, request, env, cors) {
   const row = await env.DB.prepare('SELECT data, expires_at FROM transfers WHERE id = ?').bind(id).first();
   if (!row || row.expires_at < Date.now()) return json({ error: 'not_found' }, 404, cors, { 'Cache-Control': 'no-store' });
   return json({ data: row.data, expires_at: row.expires_at }, 200, cors, { 'Cache-Control': 'no-store' });
+}
+
+// ── GET /v1/coop/:code (WebSocket) ──
+
+async function enterCoop(url, request, env, cors) {
+  const code = url.pathname.slice('/v1/coop/'.length);
+  if (!CODE_RE.test(code)) return json({ error: 'bad_code' }, 400, cors);
+  if (request.headers.get('Upgrade') !== 'websocket') return json({ error: 'websocket_only' }, 426, cors);
+  // Browsers do not apply CORS to WebSockets, so the origin is checked here
+  if (!cors['Access-Control-Allow-Origin']) return json({ error: 'bad_origin' }, 403, cors);
+  const isNew = url.searchParams.get('new') === '1';
+  if (isNew && !(await transferHit(request, env, 'room'))) return json({ error: 'rate_limited' }, 429, cors);
+  const headers = new Headers(request.headers);
+  headers.set('X-Room-New', isNew ? '1' : '0');
+  return env.COOP.get(env.COOP.idFromName(code)).fetch(new Request(request, { headers }));
 }

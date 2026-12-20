@@ -18,6 +18,17 @@ crons = ["0 12 * * *"]
 
 [vars]
 ALLOWED_ORIGINS = "https://nameemall.com,https://www.nameemall.com,http://localhost:8765"
+# Players in one Co-Op room (the server is built and tested for up to 100)
+COOP_MAX_PLAYERS = "20"
+
+# Co-Op rooms: one Durable Object per room code (SQLite storage, so it works on the free plan)
+[[durable_objects.bindings]]
+name = "COOP"
+class_name = "CoopRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CoopRoom"]
 
 [[d1_databases]]
 binding = "DB"
