@@ -348,6 +348,72 @@ body.skin-fx-xmas.light .region-header { color: #b0202c; }
 .fx-gift b { position: absolute; left: 50%; top: 45%; width: 5px; height: 5px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 6px #ffffff; opacity: 0; animation: fx-ember .9s ease-out forwards; }
 .fx-gift b:nth-child(even) { background: #7fe0a0; box-shadow: 0 0 6px #2f9e5b; }
 @media (prefers-reduced-motion: reduce) { .scene-xmas > b, .scene-xmas .tree i.on, .scene-xmas .tree .star.on, body.skin-fx-xmas header::after { animation: none; } }
+/* ── Skin FX: Puzzle (one big jigsaw: hidden Pokémon are empty slots cut into the board, naming one snaps its piece in) ── */
+/* puzzleLayout() gives every card data-pz (its four edges) and writes the matching clip shapes, so tabs always meet notches.
+   ::before is the whole piece in the rim color, ::after the slightly smaller face on top of it. */
+body.skin-fx-puzzle { --pz-shade: rgba(23,16,43,.42); --pz-slot: rgba(12,8,26,.82); }
+body.skin-fx-puzzle:not(.light) { --bg: #17102b; background: #17102b; }
+body.skin-fx-puzzle.light { --bg: #f6eddc; background: #f6eddc; --pz-shade: rgba(255,255,255,.42); --pz-slot: rgba(226,211,184,.86); }
+.scene-puzzle { inset: 0; opacity: 1 !important; overflow: hidden; }
+.scene-puzzle .table { position: absolute; inset: 0; background: radial-gradient(ellipse at 20% 0%, rgba(180,107,255,.22), transparent 50%), radial-gradient(ellipse at 85% 100%, rgba(63,169,255,.18), transparent 55%); }
+body.light .scene-puzzle .table { background: radial-gradient(ellipse at 20% 0%, rgba(255,210,63,.25), transparent 50%), radial-gradient(ellipse at 85% 100%, rgba(255,122,61,.14), transparent 55%); }
+.scene-puzzle i { position: absolute; opacity: .16; animation: fx-pzfloat 40s ease-in-out infinite alternate; }
+body.light .scene-puzzle i { opacity: .3; }
+@keyframes fx-pzfloat { from { transform: translate(0,0) rotate(-14deg); } to { transform: translate(4vw,-6vh) rotate(38deg); } }
+body.skin-fx-puzzle header, body.skin-fx-puzzle .tab-bar { background: rgba(23,16,43,0.66); }
+body.skin-fx-puzzle.light header, body.skin-fx-puzzle.light .tab-bar { background: rgba(246,237,220,0.8); }
+body.skin-fx-puzzle #grid-wrap .region-grid { gap: 0; isolation: isolate; }
+body.skin-fx-puzzle #grid-wrap .region-section { will-change: transform; } /* own layer per region: keeps scrolling smooth */
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz] { overflow: visible; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none; animation: none;
+  --rim: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.12) 48%, rgba(0,0,0,.55)); }
+body.skin-fx-puzzle .card[data-pz]::before, body.skin-fx-puzzle .card[data-pz]::after { content: ''; position: absolute; inset: -25%; z-index: -1; pointer-events: none; }
+body.skin-fx-puzzle .card[data-pz]::before { background: var(--rim), linear-gradient(var(--pz-shade) 0 0), var(--pz, var(--pz-d)); }
+body.skin-fx-puzzle .card[data-pz]::after { background: linear-gradient(var(--pz-shade) 0 0), var(--pz, var(--pz-d)); }
+body.skin-fx-puzzle .card:nth-child(9n+1) { --pz-d: var(--sk0); }
+body.skin-fx-puzzle .card:nth-child(9n+2) { --pz-d: var(--sk4); }
+body.skin-fx-puzzle .card:nth-child(9n+3) { --pz-d: var(--sk8); }
+body.skin-fx-puzzle .card:nth-child(9n+4) { --pz-d: var(--sk3); }
+body.skin-fx-puzzle .card:nth-child(9n+5) { --pz-d: var(--sk7); }
+body.skin-fx-puzzle .card:nth-child(9n+6) { --pz-d: var(--sk2); }
+body.skin-fx-puzzle .card:nth-child(9n+7) { --pz-d: var(--sk6); }
+body.skin-fx-puzzle .card:nth-child(9n+8) { --pz-d: var(--sk1); }
+body.skin-fx-puzzle .card:nth-child(9n+9) { --pz-d: var(--sk5); }
+/* Empty slots: dark at the top left, light at the bottom right, so they look pressed into the board */
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz]:is(.unrevealed, .missed) { --rim: linear-gradient(135deg, rgba(0,0,0,.7), rgba(120,100,170,.35) 60%, rgba(200,185,255,.5)); }
+body.skin-fx-puzzle.light[data-tab] #grid-wrap .card[data-pz]:is(.unrevealed, .missed) { --rim: linear-gradient(135deg, rgba(110,80,40,.6), rgba(150,120,80,.35) 60%, #fffaf0); }
+body.skin-fx-puzzle .card[data-pz]:is(.unrevealed, .missed)::before { background: var(--rim), var(--bg); }
+body.skin-fx-puzzle .card[data-pz]:is(.unrevealed, .missed)::after { background: linear-gradient(var(--pz-slot) 0 0), var(--pz, var(--bg)); }
+body.skin-fx-puzzle .card.unrevealed .poke-placeholder { color: #a99bd6 !important; opacity: .5 !important; text-shadow: none; }
+body.skin-fx-puzzle.light .card.unrevealed .poke-placeholder { color: #8a6d42 !important; opacity: .55 !important; }
+body.skin-fx-puzzle:not(.light) .card.unrevealed .poke-sprite { filter: brightness(0) invert(1); }
+body.skin-fx-puzzle:not(.light) .shadows-on .card.unrevealed .poke-sprite { opacity: .55; }
+body.skin-fx-puzzle.light .shadows-on .card.unrevealed .poke-sprite { opacity: .5; }
+body.skin-fx-puzzle:not(.light)[data-tab] .card:is(.found, .coop-found, .duel-mine) :is(.poke-name, .poke-gen, .rank) { color: #fff; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.5); }
+body.skin-fx-puzzle.light[data-tab] .card:is(.found, .coop-found, .duel-mine) :is(.poke-name, .poke-gen, .rank) { color: #2b1d3d; opacity: 1; text-shadow: 0 0 3px rgba(255,255,255,.8); }
+body.skin-fx-puzzle[data-tab] .card:is(.found, .coop-found, .duel-mine) .rank { opacity: .75; }
+/* The region label would fall into the bottom notch (the heading above says it anyway), and every piece fills its row */
+body.skin-fx-puzzle #grid-wrap .card[data-pz] .poke-gen { display: none; }
+body.skin-fx-puzzle #grid-wrap .card[data-pz] { height: 100%; }
+body.skin-fx-puzzle #grid-wrap .card[data-pz] .poke-name { position: relative; top: -4px; }
+/* The rim carries meaning: gold for the newest piece and finished regions, purple for Twitch chat, player colors in Duel */
+body.skin-fx-puzzle[data-tab] #grid-wrap .region-complete .card[data-pz].found { --rim: linear-gradient(135deg, #ffe9a0, #ffc93a 55%, #c98a12); }
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz].chat-claim { --rim: linear-gradient(#b27bff 0 0); }
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz].duel-blue { --rim: linear-gradient(#60a5fa 0 0); }
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz].duel-red { --rim: linear-gradient(#f87171 0 0); }
+body.skin-fx-puzzle .card[data-pz].duel-claimed.duel-blue { --pz: #60a5fa; }
+body.skin-fx-puzzle .card[data-pz].duel-claimed.duel-red { --pz: #f87171; }
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz]:is(.last-revealed, .coop-last-mine, .coop-last-partner) { --rim: linear-gradient(#ffe14d 0 0); }
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz]:is(.just-found, .coop-last-mine, .coop-last-partner) { animation: fx-pzsnap .42s cubic-bezier(.3,.1,.3,1); }
+@keyframes fx-pzsnap { 0% { transform: translateY(-20px) scale(1.5) rotate(-13deg); z-index: 5; opacity: .3; } 55% { transform: translateY(-9px) scale(1.24) rotate(4deg); z-index: 5; opacity: 1; } 82% { transform: scale(.94); z-index: 5; } 100% { transform: none; z-index: 5; } }
+body.skin-fx-puzzle .region-header { color: #d9c2ff; }
+body.skin-fx-puzzle.light .region-header { color: #7a4a1e; }
+body.skin-fx-puzzle .region-section.region-complete { border-color: #ffd23f; box-shadow: 0 0 18px rgba(255,210,63,.45); }
+.fx-pz { position: absolute; pointer-events: none; z-index: 150; }
+.fx-pz i { position: absolute; inset: -25%; background: #fff; opacity: 0; animation: fx-pzflash .5s ease-out .33s; }
+.fx-pz b { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: #ffe14d; opacity: 0; animation: fx-pzspark .5s ease-out .33s; }
+@keyframes fx-pzflash { 0% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes fx-pzspark { 0% { opacity: 1; transform: rotate(var(--a)) translateX(24px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(58px) scale(.3); } }
+@media (prefers-reduced-motion: reduce) { .scene-puzzle i, body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz] { animation: none !important; } }
 /* ── Skin FX: Rare Candy (candy-stripe scene, glossy wrapper tiles, unwrap reveal, level-up banner) ── */
 body.skin-fx-candy:not(.light) { --bg: #160f2e; background: #160f2e; }
 body.skin-fx-candy.light { --bg: #f4efff; background: #f4efff; }
@@ -3152,9 +3218,10 @@ const Q = (function() {
     return 'linear-gradient(135deg, ' + hexToRgba(c1, a) + ' 50%, ' + hexToRgba(c2, a) + ' 50%)';
   }
   function setTypeBg(c, types) {
-    if (!typeBgEnabled) { c.style.background = ''; return; }
+    if (!typeBgEnabled) { c.style.background = ''; c.style.removeProperty('--pz'); return; }
     if (!types || !types.length) return;
     c.style.background = typeFill(types, 0.3);
+    c.style.setProperty('--pz', typeFill(types, 1)); // the Puzzle skin paints whole pieces in the full color
   }
   // Easy (or the Type Colors hint): hidden cards are tinted with their Pokémon's type(s)
   function paintTypeHints() {
@@ -3164,6 +3231,7 @@ const Q = (function() {
       if (!w) return;
       var types = typeHints ? getTypesForCard(w, 0) : [];
       c.style.background = types.length ? typeFill(types, 0.3) : '';
+      if (types.length) c.style.setProperty('--pz', typeFill(types, 1)); else c.style.removeProperty('--pz');
     });
   }
   function firstLetter(w) {
@@ -8000,6 +8068,8 @@ const Q = (function() {
       var ids = ACH_SETS[c[0]];
       list.push({ id: 'set_' + c[0], cat: 'Collections', icon: c[1], title: c[2], desc: c[3], n: ids.length, p: [achCountIds(ids), ids.length] });
     });
+    // Puzzle skin: any Daily with no gaps, today's or a previous one
+    list.push({ id: 'set_puzzle', cat: 'Collections', icon: '🧩', title: 'Last Piece', desc: 'Name every Pokémon in any Daily, Mini or Midi', p: flag(d.mini || d.midi) });
     // Eight Nights can only be earned during Hanukkah, so it is listed only until then (or once earned)
     var seven = { id: 'd_xmas7', cat: 'Daily', icon: '⭐', title: 'Star on Top', desc: 'Hang all 7 ornaments: play the Christmas Daily on each of its days', p: [d.xmasDays, 7] };
     var eight = { id: 'd_hanukkah8', cat: 'Daily', icon: '🕯️', title: 'Eight Nights', desc: 'Light all 8 candles: play the Hanukkah Daily on each of its nights', p: [d.hanukkahNights, 8] };
@@ -8034,7 +8104,7 @@ const Q = (function() {
   }
   // Item and gym badge sprites (from PokéAPI), stored with the site in img/ach/
   // Achievements without a sprite in img/ach/ yet show their emoji instead
-  var ACH_EMOJI_ONLY = { run_hard: '🔴', set_xmas: '🎄', d_xmas7: '⭐' };
+  var ACH_EMOJI_ONLY = { run_hard: '🔴', set_xmas: '🎄', d_xmas7: '⭐', set_puzzle: '🧩' };
   function achIconHtml(a) {
     if (ACH_EMOJI_ONLY[a.id]) return '<span class="ach-img ach-emoji" aria-hidden="true">' + a.icon + '</span>';
     var badge = /^region_(kanto|johto|hoenn|sinnoh|unova|kalos)$/.test(a.id);
@@ -8252,6 +8322,8 @@ const Q = (function() {
       col: ['#c99a62', '#7fb0d0', '#e8c890', '#d4a050', '#a07850', '#8a7a5a', '#b0c070', '#5b8cff', '#e0b070'] },
     { id: 'starters', name: 'Starters', fx: 'starters', mascot: 4, line: [1, 152, 252, 7, 4, 158, 255, 387, 393], accent: '#ff8a3d',
       col: ['#5fd17a', '#5b8cff', '#ffd23f', '#ff7a3d', '#8fe36a', '#4fa3ff', '#3fbf6a', '#6fc3ff', '#ff9f43'] },
+    { id: 'puzzle', name: 'Puzzle', fx: 'puzzle', mascot: 137, line: [4, 39, 137, 94, 7], accent: '#b46bff',
+      col: ['#ff5a5a', '#ff9a3d', '#ffd23f', '#5fd17a', '#3fc6c0', '#3fa9ff', '#7a6cff', '#c86bff', '#ff7fc0'] },
     // Supporter skin: unlocked with the code in the Ko-fi thank-you message, not by playing
     { id: 'candy', name: 'Rare Candy', supporter: true, fx: 'candy', mascot: '../items/rare-candy', line: [440, 113, '../items/rare-candy', 242, 531], accent: '#8f7bff',
       col: ['#7a6cff', '#5b8cff', '#b49cff', '#4fc3ff', '#e8e0ff', '#6a4bd0', '#9ad0ff', '#c9a0ff', '#ff8fd8'] }
@@ -8387,6 +8459,13 @@ const Q = (function() {
         for (var o = 1; o <= 8; o++) bulbs += '<i class="o' + o + '" data-n="' + o + '"></i>';
         flakes = '<div class="drift"></div>' + flakes;
         au.innerHTML = '<div class="night"></div>' + flakes + '<div class="tree"><span class="star"></span><span class="fir"></span><span class="trunk"></span>' + bulbs + '</div>';
+      } else if (s.fx === 'puzzle') {
+        // A table with a few loose pieces drifting on it
+        au.className = 'skin-aurora scene-puzzle';
+        var loose = '';
+        for (var z = 0; z < 10; z++) loose += '<i style="left:' + ((z * 37 + 3) % 94) + '%;top:' + ((z * 61 + 8) % 90) + '%;width:' + (90 + (z * 47) % 90) + 'px;aspect-ratio:1;background:' + s.col[z % 9] +
+          ';clip-path:' + puzzleClip([1, -1, 1, -1, 1].slice(z % 2, z % 2 + 4), 0) + ';animation-duration:' + (34 + (z % 4) * 9) + 's;animation-delay:-' + (z * 7) + 's"></i>';
+        au.innerHTML = '<div class="table"></div>' + loose;
       } else if (s.fx === 'candy') {
         // Slow candy stripes with a few Rare Candies floating up
         au.className = 'skin-aurora scene-candy';
@@ -8399,6 +8478,7 @@ const Q = (function() {
       b.insertBefore(au, b.firstChild);
       if (s.fx === 'hanukkah') hanukkahCandles(false);
       if (s.fx === 'xmas') xmasLights(false);
+      if (s.fx === 'puzzle') puzzleLayout();
       var hero = document.createElement('div');
       hero.id = 'skin-hero'; hero.className = 'skin-hero'; hero.setAttribute('aria-hidden', 'true');
       hero.innerHTML = s.line.map(function(pid, i) { return skinImg(pid, pid === s.mascot, (i * 0.35).toFixed(2)); }).join('');
@@ -8767,6 +8847,82 @@ const Q = (function() {
     document.body.appendChild(d);
     setTimeout(function() { d.remove(); }, 3300);
   }
+  // Puzzle: every card is a jigsaw piece. An edge is 0 (flat, on the outside), 1 (tab) or -1 (notch), listed
+  // top, right, bottom, left. Shapes are percentages of a box 1.5 cards wide, so they fit any card size.
+  var PZ_EDGE = (function() {
+    var half = [[[0, 0], [.22, 0], [.46, -.05], [.40, .06]], [[.40, .06], [.34, .14], [.37, .22], [.50, .22]]], pts = [];
+    half.forEach(function(b) {
+      for (var k = 0; k < 7; k++) {
+        var q = k / 7, r = 1 - q, w = [r * r * r, 3 * r * r * q, 3 * r * q * q, q * q * q];
+        pts.push([0, 1].map(function(a) { return b[0][a] * w[0] + b[1][a] * w[1] + b[2][a] * w[2] + b[3][a] * w[3]; }));
+      }
+    });
+    return pts.concat([[.5, .22]], pts.slice(1).reverse().map(function(p) { return [1 - p[0], p[1]]; }));
+  })();
+  function puzzleClip(e, inset) {
+    var side = [[0, 0, 1, 0, 0, -1], [1, 0, 0, 1, 1, 0], [1, 1, -1, 0, 0, 1], [0, 1, 0, -1, -1, 0]], pts = [];
+    side.forEach(function(s, k) {
+      (e[k] ? PZ_EDGE : [[0, 0]]).forEach(function(p) { pts.push([s[0] + s[2] * p[0] + s[4] * p[1] * e[k], s[1] + s[3] * p[0] + s[5] * p[1] * e[k]]); });
+    });
+    var n = pts.length;
+    return 'polygon(' + pts.map(function(p, i) {
+      var x = p[0], y = p[1];
+      if (inset) { // move each point inwards, at right angles to the outline (corners go in along both sides)
+        var a = pts[(i + n - 1) % n], b = pts[(i + 1) % n];
+        var u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(u[0], u[1]), lv = Math.hypot(v[0], v[1]);
+        var nx = -u[1] / lu - v[1] / lv, ny = u[0] / lu + v[0] / lv, f = 2 * inset / (nx * nx + ny * ny);
+        x += nx * f; y += ny * f;
+      }
+      return ((x + .25) / 1.5 * 100).toFixed(2) + '% ' + ((y + .25) / 1.5 * 100).toFixed(2) + '%';
+    }).join(',') + ')';
+  }
+  // Which way the joint between two neighbors points. Mixed up, but always the same for the same spot
+  function puzzleJoint(a, b) { var h = Math.imul(a * 2 + b + 11, 2654435761); return (h ^ (h >>> 15)) & 64 ? 1 : -1; }
+  var pzShapes = {};
+  // Reads how many columns each grid has right now and gives every card the edges that fit its neighbors
+  function puzzleLayout() {
+    if (skinCurrent !== 'puzzle') return;
+    var css = '';
+    document.querySelectorAll('#grid-wrap .region-grid').forEach(function(g) {
+      if (!g.offsetWidth) return;
+      var cs = getComputedStyle(g), cols = cs.gridTemplateColumns.split(' ').length, cards = g.children, n = cards.length;
+      var rtl = cs.direction === 'rtl', sig = cols + '/' + n + '/' + rtl;
+      if (g._pz === sig) return;
+      g._pz = sig; g._pzCols = cols;
+      for (var i = 0; i < n; i++) {
+        var col = i % cols;
+        var up = i >= cols ? -puzzleJoint(i - cols, 0) : 0, down = i + cols < n ? puzzleJoint(i, 0) : 0;
+        var prev = col ? -puzzleJoint(i - 1, 1) : 0, next = col < cols - 1 && i + 1 < n ? puzzleJoint(i, 1) : 0;
+        var e = rtl ? [up, prev, down, next] : [up, next, down, prev], key = e.join('_');
+        cards[i].dataset.pz = key;
+        if (pzShapes[key]) continue;
+        pzShapes[key] = e;
+        css += 'body.skin-fx-puzzle .card[data-pz="' + key + '"]::before{clip-path:' + puzzleClip(e, 0) + '}body.skin-fx-puzzle .card[data-pz="' + key + '"]::after{clip-path:' + puzzleClip(e, .02) + '}';
+      }
+    });
+    if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
+  }
+  // New boards, window resizes and Creator mode layouts can all change the number of columns
+  new MutationObserver(puzzleLayout).observe($('grid-wrap'), { childList: true });
+  new MutationObserver(puzzleLayout).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if (window.ResizeObserver) new ResizeObserver(puzzleLayout).observe($('grid-wrap'));
+  // A named piece drops in (CSS), then flashes, and the pieces it connects to give a little
+  function puzzleSnap(c, m) {
+    var e = pzShapes[c.dataset.pz], o = e && fxBox(c, 'fx-pz');
+    if (!o) return;
+    var html = '<i style="clip-path:' + puzzleClip(e, 0) + '"></i>';
+    if (m < 6) for (var k = 0; k < 8; k++) html += '<b style="--a:' + (k * 45 + 20) + 'deg"></b>';
+    o.innerHTML = html;
+    document.body.appendChild(o);
+    setTimeout(function() { o.remove(); }, 1000);
+    var g = c.parentNode, i = Array.prototype.indexOf.call(g.children, c), cols = g._pzCols, r = c.getBoundingClientRect();
+    [i - cols, i + cols, i % cols ? i - 1 : -1, (i + 1) % cols ? i + 1 : -1].forEach(function(j) {
+      var nb = g.children[j];
+      if (!nb || !nb.animate || !nb.matches('.found, .coop-found, .duel-mine')) return;
+      var q = nb.getBoundingClientRect();
+      nb.animate([{ transform: 'none' }, { transform: 'translate(' + Math.sign(Math.round(q.left - r.left)) * 3 + 'px,' + Math.sign(Math.round(q.top - r.top)) * 3 + 'px)' }, { transform: 'none' }], { duration: 220, delay: 330, easing: 'ease-out' });
+    });
+  }
   function candyUnwrap(c, m) {
     var r = c.getBoundingClientRect();
     if (!r.width) return;
@@ -8815,6 +8971,7 @@ const Q = (function() {
     if (s.fx === 'ultra') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) ultraGlitch(c, m); }); ultraCombo(matches); return; }
     if (s.fx === 'birds') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) birdsStreak(c, m); }); birdsCombo(matches); return; }
     if (s.fx === 'pikachu') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) pikachuStrike(c, m); }); pikachuDashCheck(matches); return; }
+    if (s.fx === 'puzzle') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) puzzleSnap(c, m); }); return; }
     if (s.fx === 'candy') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) candyUnwrap(c, m); }); candyLevelCheck(matches.length); return; }
     if (s.fx === 'hanukkah') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) hanukkahGlow(c, m); }); hanukkahCandles(true); return; }
     if (s.fx === 'xmas') { matches.forEach(function(idx, m) { var c = $('c' + idx); if (c) xmasGift(c, m); }); xmasLights(true); return; }

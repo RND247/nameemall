@@ -6,6 +6,15 @@ version.txt is posted to the Discord #announcements channel automatically
 fixes can ship quietly. Keep it short, plain and in players' words.
 To attach screenshots, add lines like "Image: press/screenshot.png" (a file in this repo, up to 4).
 
+## v1.27.0
+
+- 🧩 New Puzzle skin: the whole Pokédex is one big jigsaw
+- Hidden Pokémon are empty slots, and every name you get drops its piece in and snaps it to its neighbors
+- Finish a region and all its pieces get a gold edge
+- How to unlock it: name every Pokémon in any Daily, Mini or Midi. Already did? It's waiting for you
+
+Image: press/puzzle-skin.jpg
+
 ## v1.22.0
 
 - New: choose a difficulty when you start the Full Pokédex
