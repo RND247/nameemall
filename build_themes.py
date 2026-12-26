@@ -3,7 +3,7 @@
 
 Run from the repo root:  python3 build_themes.py
 Type themes come from pokemon_details.json (each Pokémon's default form); the others are
-hand-made lists. Gen 10 Pokémon are left out of type themes until their games release.
+hand-made lists. Gen 10 Pokémon revealed so far are included; the Daily leaves them out itself.
 """
 import json
 
@@ -46,7 +46,7 @@ for slug, icon, title, ids in SPECIAL:
     assert all(i in names for i in ids), slug
     themes.append({'slug': slug, 'icon': icon, 'title': title, 'ids': sorted(ids)})
 for t in TYPES:
-    ids = [int(k) for k, d in details.items() if int(k) <= 1025 and t in d['t']]
+    ids = [int(k) for k, d in details.items() if t in d['t']]
     themes.append({'slug': t + '-type', 'icon': TYPE_ICONS[t], 'title': t.capitalize() + '-type Pokémon',
                    'type': t, 'ids': sorted(ids)})
 

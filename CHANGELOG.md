@@ -6,6 +6,10 @@ version.txt is posted to the Discord #announcements channel automatically
 fixes can ship quietly. Keep it short, plain and in players' words.
 To attach screenshots, add lines like "Image: press/screenshot.png" (a file in this repo, up to 4).
 
+## v1.27.1
+
+- Pombon, Browt and Gecqua are now in the Fire, Grass and Water quizzes
+
 ## v1.27.0
 
 - 🧩 New Puzzle skin: the whole Pokédex is one big jigsaw
