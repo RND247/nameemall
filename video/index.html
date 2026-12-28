@@ -230,6 +230,300 @@
     footer();
   }
 
+
+  // ── Puzzle style (the default; ?classic gives the old single-stage video) ──
+  // A colour-sorted jigsaw of 88 Pokémon with the Daily's 5 as missing pieces. The camera stops at each gap,
+  // the silhouette waits 3 seconds, the real piece snaps in, then the camera glides to the next gap.
+  // At the end it pulls back to show the finished puzzle.
+  var PUZ = !/[?&]classic\b/.test(location.search);
+  var PC = 8, PR = 11, PZ = 300, PFZ = 120, MG = 0.2;
+  var HOLES = [[1, 1], [6, 3], [1, 5], [6, 7], [3, 9]];
+  var P_GUESS = 3.0, P_REVEAL = 1.3, P_MOVE = 0.8, P_SLOT = P_GUESS + P_REVEAL + P_MOVE;
+  var P_END = (N - 1) * P_SLOT + P_GUESS + P_REVEAL;     // the last piece is in
+  var P_ZOOM = 1.5, P_FULL = P_END + P_ZOOM, P_HOLD = 1.1, P_TOTAL = P_FULL + P_HOLD + 3.3;
+  var ART = 'https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/official-artwork/';
+  var ART_RAW = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+  if (PUZ) TOTAL = P_TOTAL;
+
+  function cl(x, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return Math.max(a, Math.min(b, x)); }
+  function io(t) { t = cl(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function mix(a, b, u) { return a + (b - a) * u; }
+  function mk(w, h, f) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; f(x); return c; }
+
+  // Jigsaw outline: e = [top, right, bottom, left], each 1 (tab out), -1 (tab in) or 0 (flat border)
+  function shape(x, ox, oy, s, e) {
+    var P = [[0, 0, 1, 0, 0, -1], [1, 0, 0, 1, 1, 0], [1, 1, -1, 0, 0, 1], [0, 1, 0, -1, -1, 0]];
+    x.beginPath(); x.moveTo(ox, oy);
+    P.forEach(function (p, k) {
+      var q = function (u, v) { return [ox + s * (p[0] + p[2] * u + p[4] * v * e[k]), oy + s * (p[1] + p[3] * u + p[5] * v * e[k])]; };
+      if (e[k]) {
+        var a = q(.4, 0); x.lineTo(a[0], a[1]);
+        var b1 = q(.44, 0), b2 = q(.42, .05), b3 = q(.4, .09); x.bezierCurveTo(b1[0], b1[1], b2[0], b2[1], b3[0], b3[1]);
+        var c1 = q(.35, .2), c2 = q(.65, .2), c3 = q(.6, .09); x.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], c3[0], c3[1]);
+        var d1 = q(.58, .05), d2 = q(.56, 0), d3 = q(.6, 0); x.bezierCurveTo(d1[0], d1[1], d2[0], d2[1], d3[0], d3[1]);
+      }
+      var z = q(1, 0); x.lineTo(z[0], z[1]);
+    });
+    x.closePath();
+  }
+  function piece(art, h, s, l, e, S) {
+    var m = S * MG, q = S + 2 * m;
+    return mk(q, q, function (x) {
+      shape(x, m, m, S, e); x.save(); x.clip();
+      var g = x.createRadialGradient(q / 2, q / 2, 0, q / 2, q / 2, S * .75);
+      g.addColorStop(0, 'hsl(' + h + ' ' + s + '% ' + Math.min(94, l + 17) + '%)'); g.addColorStop(1, 'hsl(' + h + ' ' + s + '% ' + l + '%)');
+      x.fillStyle = g; x.fillRect(0, 0, q, q);
+      var k = S * .84 / Math.max(art.width, art.height), w = art.width * k, hh = art.height * k, ax = q / 2 - w / 2, ay = q / 2 - hh / 2, o = S * .016;
+      var wh = mk(art.width, art.height, function (y) { y.drawImage(art, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, art.width, art.height); });
+      for (var a = 0; a < 8; a++) x.drawImage(wh, ax + Math.cos(a * Math.PI / 4) * o, ay + Math.sin(a * Math.PI / 4) * o, w, hh);
+      x.drawImage(art, ax, ay, w, hh);
+      x.lineWidth = S * .03; x.strokeStyle = 'rgba(255,255,255,.42)'; x.save(); x.translate(S * .007, S * .007); shape(x, m, m, S, e); x.stroke(); x.restore();
+      x.restore();
+      x.lineWidth = S * .012; x.strokeStyle = 'rgba(20,10,40,.6)'; shape(x, m, m, S, e); x.stroke();
+    });
+  }
+  // The gap: a lit, slightly sunken hole with the Pokémon's shadow in it
+  function holePiece(sil, e, S) {
+    var m = S * MG, q = S + 2 * m;
+    return mk(q, q, function (x) {
+      shape(x, m, m, S, e); x.save(); x.clip();
+      var g = x.createRadialGradient(q / 2, q / 2, 0, q / 2, q / 2, S * .72);
+      g.addColorStop(0, '#f2f6ff'); g.addColorStop(.6, '#a6bfff'); g.addColorStop(1, '#5a72c8');
+      x.fillStyle = g; x.fillRect(0, 0, q, q);
+      var k = S * .84 / Math.max(sil.width, sil.height), w = sil.width * k, h = sil.height * k;
+      x.drawImage(sil, q / 2 - w / 2, q / 2 - h / 2, w, h);
+      x.shadowColor = 'rgba(0,0,0,.85)'; x.shadowBlur = S * .09; x.shadowOffsetX = S * .025; x.shadowOffsetY = S * .035;
+      x.lineWidth = S * .06; x.strokeStyle = '#000'; shape(x, m, m, S, e); x.stroke();
+      x.restore();
+      x.lineWidth = S * .012; x.strokeStyle = 'rgba(20,10,40,.7)'; shape(x, m, m, S, e); x.stroke();
+    });
+  }
+  function trimArt(im, max) {
+    var c = mk(im.width, im.height, function (x) { x.drawImage(im, 0, 0); });
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, a = 1e9, b = 1e9, e = 0, f = 0;
+    for (var y = 0; y < c.height; y += 2) for (var x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 12) { a = Math.min(a, x); b = Math.min(b, y); e = Math.max(e, x); f = Math.max(f, y); }
+    if (e < a) return c;
+    var w = e - a + 2, h = f - b + 2, k = Math.min(1, max / Math.max(w, h));
+    return mk(w * k, h * k, function (x) { x.drawImage(c, a, b, w, h, 0, 0, w * k, h * k); });
+  }
+  function silOf(art) { return mk(art.width, art.height, function (x) { x.drawImage(art, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#141428'; x.fillRect(0, 0, art.width, art.height); }); }
+  // Main hue of the artwork (same idea as the puzzle reel), so the board can be sorted by colour
+  function colour(im) {
+    var c = mk(40, 40, function (x) { x.drawImage(im, 0, 0, 40, 40); }), d = c.getContext('2d').getImageData(0, 0, 40, 40).data, b = [], n = 0, k = 0, L = 0;
+    for (var j = 0; j < 36; j++) b.push(0);
+    for (var i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 200) continue;
+      var r = d[i] / 255, g = d[i + 1] / 255, u = d[i + 2] / 255, M = Math.max(r, g, u), mn = Math.min(r, g, u), q = M - mn;
+      if (M < .12) continue; n++; L += (M + mn) / 2; if (q < .1) continue; k++;
+      var hh = M === r ? ((g - u) / q + 6) % 6 : M === g ? (u - r) / q + 2 : (r - g) / q + 4; b[Math.floor(hh * 6) % 36] += q;
+    }
+    var s = b.map(function (v, i) { return v + .6 * (b[(i + 1) % 36] + b[(i + 35) % 36]); }), top = Math.max.apply(null, s), p = s.indexOf(top);
+    var w = [-1, 0, 1].map(function (o) { return b[(p + o + 36) % 36]; }), h = (p + .5 + (w[2] - w[0]) / (w[0] + w[1] + w[2] + 1e-6)) * 10;
+    n = n || 1;
+    return { h: (h + 360) % 360, grey: k / n < .17 || top / n < .035, l: L / n };
+  }
+  function pieceColours(q) { return q.grey ? [230, 10, Math.round(35 + q.l * 42)] : [Math.round(q.h), q.h > 36 && q.h < 72 ? 86 : 68, 60]; }
+  async function loadArt(id) {
+    for (var k = 0; k < 3; k++) for (var base of [ART, ART_RAW]) {
+      try { var r = await fetch(base + id + '.png'); if (r.ok) { var bm = await createImageBitmap(await r.blob()), a = trimArt(bm, 330); bm.close(); return a; } } catch (e) {}
+    }
+    throw new Error('Artwork #' + id + ' failed to load');
+  }
+
+  async function buildBoard(st) {
+    var rng = mulberry32(dailySeedFor(dateForDay(st.day), 'video-board')), taken = {}, filler = [];
+    st.mons.forEach(function (m) { taken[m.id] = 1; });
+    while (filler.length < PC * PR - N) { var id = 1 + Math.floor(rng() * 1025); if (!taken[id]) { taken[id] = 1; filler.push(id); } }
+    var all = st.mons.map(function (m) { return m.id; }).concat(filler), arts = {}, next = 0, done = 0;
+    await Promise.all([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(async function () {
+      while (next < all.length) { var i = all[next++]; arts[i] = await loadArt(i); $('status').textContent = 'Loading the puzzle… ' + (++done) + '/' + all.length; }
+    }));
+    var info = {}; all.forEach(function (i) { info[i] = colour(arts[i]); });
+    // Colour order like the puzzle reel: orange, red, pink, purple, blue, green, yellow, then greys
+    var key = function (i) { var q = info[i]; return q.grey ? 1000 + (1 - q.l) * 100 : (42 - q.h + 360) % 360; };
+    filler.sort(function (a, b) { return key(a) - key(b) || a - b; });
+    var VS = [], HS = [];
+    for (var j = 0; j < PC * PR; j++) { VS.push(rng() < .5 ? 1 : -1); HS.push(rng() < .5 ? 1 : -1); }
+    var edges = function (c, r) { return [r ? -HS[(r - 1) * PC + c] : 0, c < PC - 1 ? VS[r * PC + c] : 0, r < PR - 1 ? HS[r * PC + c] : 0, c ? -VS[r * PC + c - 1] : 0]; };
+    var B = { cell: [], tile: [], edge: [], holeAt: {}, hole: [] }, f = 0;
+    HOLES.forEach(function (h, k) { B.holeAt[h[1] * PC + h[0]] = k; });
+    for (var cell = 0; cell < PC * PR; cell++) {
+      var c = cell % PC, r = Math.floor(cell / PC), k = B.holeAt[cell], mon = k != null ? st.mons[k].id : filler[f++], e = edges(c, r), col = pieceColours(info[mon]);
+      B.cell[cell] = mon; B.edge[cell] = e;
+      B.tile[cell] = piece(arts[mon], col[0], col[1], col[2], e, PZ);
+      if (k != null) B.hole[k] = holePiece(silOf(arts[mon]), e, PZ);
+    }
+    return B;
+  }
+
+  function camAt(t) {
+    var hc = function (k) { return [HOLES[k][0] + .5, HOLES[k][1] + .5]; };
+    if (t >= P_END) {
+      var o = io((t - P_END) / P_ZOOM), z0 = PZ * 1.03, z = Math.exp(mix(Math.log(z0), Math.log(PFZ), o));
+      var w = (1 / z - 1 / z0) / (1 / PFZ - 1 / z0), h = hc(N - 1);
+      return { x: mix(h[0], PC / 2, w), y: mix(h[1], PR / 2, w), z: z, sy: mix(900, 960, w) };
+    }
+    var i = Math.min(N - 1, Math.floor(t / P_SLOT)), local = t - i * P_SLOT, still = P_GUESS + P_REVEAL;
+    if (local < still) { var a0 = hc(i); return { x: a0[0], y: a0[1], z: PZ * (1 + .03 * local / still), sy: 900 }; }
+    var u = (local - still) / P_MOVE, v = io(u), a = hc(i), b = hc(i + 1);
+    return { x: mix(a[0], b[0], v), y: mix(a[1], b[1], v), z: PZ * mix(1.03, 1, v) * (1 - .3 * Math.sin(Math.PI * u)), sy: 900 };
+  }
+  function pill(cx, cy, w, h, alpha) { rr(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fillStyle = 'rgba(11,10,32,' + alpha + ')'; ctx.fill(); }
+  function puzFooter() {
+    rr(150, 1452, 760, 96, 48); ctx.fillStyle = 'rgba(11,10,32,0.82)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3; ctx.stroke();
+    text('▶ Play free at nameemall.com', 530, 1500, 40, 800, '#fff');
+  }
+
+  function framePuzzle(t, st) {
+    var B = st.board;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1c1546'); bg.addColorStop(1, '#0b0a20'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var cam = camAt(t), z = cam.z, full = t >= P_END ? io((t - P_END) / P_ZOOM) : 0;
+    var X = function (c) { return W / 2 + (c - cam.x) * z; }, Y = function (r) { return cam.sy + (r - cam.y) * z; };
+    var q = z * (1 + 2 * MG), top = [];
+    if (full > .4) {   // a soft frame under the finished puzzle
+      ctx.save(); ctx.globalAlpha = cl((full - .4) * 2); ctx.shadowColor = '#000'; ctx.shadowBlur = 50; ctx.fillStyle = '#fff';
+      rr(X(0) - 10, Y(0) - 10, PC * z + 20, PR * z + 20, 14); ctx.fill(); ctx.restore();
+    }
+    var wave = function (c, r) {
+      if (t < P_FULL - .4) return 1;
+      var w = (t - P_FULL + .4) * 20 - Math.hypot(c - PC / 2 + .5, r - PR / 2 + .5);
+      return w > 0 && w < 4 ? 1 + .3 * Math.sin(w / 4 * Math.PI) : 1;
+    };
+    for (var cell = 0; cell < PC * PR; cell++) {
+      var c = cell % PC, r = Math.floor(cell / PC), x = X(c + .5), y = Y(r + .5);
+      if (x < -q || x > W + q || y < -q || y > H + q) continue;
+      var k = B.holeAt[cell], s = wave(c, r);
+      if (k != null) {
+        var rt = k * P_SLOT + P_GUESS;
+        if (t < rt + .22) ctx.drawImage(B.hole[k], x - q / 2, y - q / 2, q, q);
+        if (t >= rt) top.push([cell, x, y, t - rt, s]);
+        continue;
+      }
+      if (s !== 1) { top.push([cell, x, y, 99, s]); continue; }
+      ctx.drawImage(B.tile[cell], x - q / 2, y - q / 2, q, q);
+    }
+    // the gap being guessed glows
+    var cur = Math.floor(t / P_SLOT), local = t - cur * P_SLOT;
+    if (cur < N && local < P_GUESS) {
+      var hc = HOLES[cur];
+      ctx.save(); ctx.globalAlpha = .55 + .35 * Math.sin(t * 6); ctx.translate(X(hc[0]), Y(hc[1]));
+      ctx.lineWidth = 8; ctx.strokeStyle = '#fff3a8'; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 30;
+      shape(ctx, 0, 0, z, B.edge[hc[1] * PC + hc[0]]); ctx.stroke(); ctx.restore();
+    }
+    // pieces above the board: waving ones, and revealed pieces snapping in
+    top.forEach(function (a) {
+      var d = a[3], sc = a[4], al = 1;
+      if (d < .22) { sc *= mix(1.4, 1, io(d / .22)); al = d / .22; }
+      else if (d < .47) sc *= 1 + .06 * (1 - (d - .22) / .25);
+      var qq = q * sc;
+      ctx.save(); ctx.globalAlpha = al;
+      if (d < .22) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24; }
+      ctx.drawImage(B.tile[a[0]], a[1] - qq / 2, a[2] - qq / 2, qq, qq); ctx.restore();
+    });
+    // snap: ring and stars
+    for (var kk = 0; kk < N; kk++) {
+      var u = (t - kk * P_SLOT - P_GUESS - .2) / .8;
+      if (u < 0 || u >= 1) continue;
+      var sx = X(HOLES[kk][0] + .5), sy = Y(HOLES[kk][1] + .5);
+      ctx.save(); ctx.globalAlpha = 1 - u; ctx.strokeStyle = '#fff'; ctx.lineWidth = 16 * (1 - u) + 2;
+      ctx.beginPath(); ctx.arc(sx, sy, z * (.5 + 1.1 * (1 - Math.pow(1 - u, 3))), 0, 7); ctx.stroke();
+      for (var j = 0; j < 14; j++) {
+        var an = j / 14 * Math.PI * 2 + .2, dd = z * (.6 + 1.3 * (1 - Math.pow(1 - u, 3))) * (j % 2 ? 1 : .75), st5 = 26 * (1 - u);
+        ctx.save(); ctx.translate(sx + Math.cos(an) * dd, sy + Math.sin(an) * dd); ctx.rotate(u * 3 + j);
+        ctx.fillStyle = j % 2 ? '#ffe14d' : '#fff'; ctx.beginPath();
+        for (var p = 0; p < 10; p++) { var fr = p % 2 ? st5 * .45 : st5; ctx.lineTo(Math.cos(p * Math.PI / 5) * fr, Math.sin(p * Math.PI / 5) * fr); }
+        ctx.fill(); ctx.restore();
+      }
+      ctx.restore();
+    }
+    // reveal flash
+    if (cur < N && local >= P_GUESS && local < P_GUESS + .3) { ctx.fillStyle = 'rgba(255,255,255,' + (.45 * (1 - (local - P_GUESS) / .3)) + ')'; ctx.fillRect(0, 0, W, H); }
+
+    // ── Overlays: top and bottom shade, header, countdown or name, dots, footer ──
+    var g1 = ctx.createLinearGradient(0, 0, 0, 560); g1.addColorStop(0, 'rgba(11,10,32,.92)'); g1.addColorStop(.55, 'rgba(11,10,32,.72)'); g1.addColorStop(1, 'rgba(11,10,32,0)');
+    var g2 = ctx.createLinearGradient(0, 1140, 0, H); g2.addColorStop(0, 'rgba(11,10,32,0)'); g2.addColorStop(.25, 'rgba(11,10,32,.7)'); g2.addColorStop(1, 'rgba(11,10,32,.9)');
+    var shade = 1 - cl((t - P_END) / .6);
+    if (shade > 0) {
+      ctx.save(); ctx.globalAlpha = shade; ctx.fillStyle = g1; ctx.fillRect(0, 0, W, 560); ctx.fillStyle = g2; ctx.fillRect(0, 1140, W, H - 1140);
+      header(st); ctx.restore();
+    }
+    if (cur < N) {
+      var fade = local < P_GUESS + P_REVEAL ? 1 : 1 - cl((local - P_GUESS - P_REVEAL) / .2), mon = st.mons[cur];
+      ctx.save(); ctx.globalAlpha = fade;
+      if (local < P_GUESS) {
+        var frac = 1 - local / P_GUESS;
+        ctx.beginPath(); ctx.arc(W / 2, 1218, 74, 0, Math.PI * 2); ctx.fillStyle = 'rgba(11,10,32,.85)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(W / 2, 1218, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.stroke();
+        text(String(Math.ceil(P_GUESS - local)), W / 2, 1222, 68, 900, '#fff');
+        text('Who’s that Pokémon?', W / 2, 1316, 42, 800, '#e8e8f0');
+      } else {
+        var size = mon.n.length > 12 ? 76 : 92;
+        ctx.font = '900 ' + size + 'px ' + FONT; pill(W / 2, 1222, ctx.measureText(mon.n).width + 90, size + 44, .85);
+        text(mon.n, W / 2, 1222, size, 900, '#fff');
+        var sub = '#' + String(mon.id).padStart(3, '0');
+        if (st.rates && st.rates[cur] != null) sub += '  ·  ' + st.rates[cur] + '% of players named it';
+        text(sub, W / 2, 1316, 38, 700, '#ffd23f');
+      }
+      ctx.restore();
+    }
+    if (shade > 0) {
+      ctx.save(); ctx.globalAlpha = shade;
+      var revealed = 0; for (var n2 = 0; n2 < N; n2++) if (t >= n2 * P_SLOT + P_GUESS) revealed++;
+      dots(cur < N && local < P_GUESS ? cur : -1, revealed);
+      puzFooter(); ctx.restore();
+    }
+    // Outro, over the finished puzzle
+    if (t >= P_FULL + P_HOLD) {   // the finished puzzle gets a moment on its own first
+      var k2 = ease((t - P_FULL - P_HOLD) / .5);
+      ctx.fillStyle = 'rgba(11,10,32,' + (.8 * k2) + ')'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.globalAlpha = k2;
+      logo(470, 1.1);
+      text('How many did you get?', W / 2, 660, 76, 900, '#fff');
+      text('Comment your score 👇', W / 2, 760, 56, 800, '#ffd23f');
+      st.sprites.forEach(function (sp, j) { drawMon(sp, 'col', W / 2 + (j - 2) * 190, 980, 170, 1); });
+      text("Today's Daily is live", W / 2, 1200, 62, 900, '#fff');
+      text('5 new Pokémon every day', W / 2, 1284, 46, 700, '#8b8fa3');
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = k2; puzFooter(); ctx.restore();
+    }
+  }
+
+  function noise(ac, out, at, dur, vol, hp, swell) {
+    var n = Math.ceil(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) { var u = i / n; d[i] = (Math.random() * 2 - 1) * (swell ? Math.pow(Math.sin(Math.PI * u), 2) : Math.pow(1 - u, 3)); }
+    var s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter();
+    f.type = 'highpass'; f.frequency.value = hp; s.buffer = b; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(out); s.start(at);
+  }
+  async function schedulePuzzle(ac, out, start, st) {
+    var cries = await Promise.all((st.cryBufs || []).map(function (b) {
+      return b ? ac.decodeAudioData(b.slice(0)).catch(function () { return null; }) : null;
+    }));
+    for (var i = 0; i < N; i++) {
+      var g0 = start + i * P_SLOT;
+      for (var k = 0; k < 3; k++) tick(ac, out, g0 + k, false);
+      var rv = g0 + P_GUESS;
+      noise(ac, out, rv, .06, .45, 1800, false); tone(ac, out, rv, 240, .12, 'square', .16);   // the snap
+      chime(ac, out, rv + .05);
+      if (cries[i]) {
+        var src = ac.createBufferSource(), cg = ac.createGain(), stopAt = rv + P_REVEAL + P_MOVE - .1;
+        src.buffer = cries[i]; cg.gain.value = .55; src.connect(cg); cg.connect(out); src.start(rv + .15);
+        cg.gain.setValueAtTime(.55, stopAt - .3); cg.gain.linearRampToValueAtTime(.0001, stopAt);   // never runs into the next countdown
+        src.stop(stopAt + .05);
+      }
+      if (i < N - 1) noise(ac, out, rv + P_REVEAL, P_MOVE, .16, 900, true);   // whoosh to the next gap
+    }
+    noise(ac, out, start + P_END, P_ZOOM, .2, 600, true);
+    var ot = start + P_FULL + P_HOLD;
+    tone(ac, out, start + P_FULL - .1, 1046.5, .6, 'triangle', .18); tone(ac, out, start + P_FULL, 1568, .7, 'sine', .12);   // sparkle on the finished puzzle
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, j) { tone(ac, out, ot + j * 0.11, f, 0.45, 'triangle', 0.22); });
+    return cries.filter(Boolean).length;
+  }
+  function draw(t, st) { if (PUZ) framePuzzle(t, st); else frame(t, st); }
+
   // ── Setup ──
   var state = null, pokemon = null;
   $('day').value = currentDay() - 1;
@@ -253,7 +547,9 @@
       var st = await fetch('https://api.nameemall.com/v1/daily/stats?day=' + day + '&mode=mini').then(function (r) { return r.json(); });
       if (st && st.players >= MIN_PLAYERS_FOR_STATS && st.found_rates) rates = st.found_rates;
     } catch (e) { /* the video works without stats */ }
-    return { day: day, mons: mons, sprites: sprites, rates: rates, cryBufs: cryBufs };
+    var st = { day: day, mons: mons, sprites: sprites, rates: rates, cryBufs: cryBufs };
+    if (PUZ) st.board = await buildBoard(st);
+    return st;
   }
 
   async function preview() {
@@ -262,7 +558,7 @@
     $('status').textContent = 'Loading Daily #' + day + '…';
     try { state = await prepare(day); }
     catch (e) { $('status').textContent = 'Could not load Daily #' + day + ': ' + (e && e.message || e) + '. Try again in a minute.'; throw e; }
-    frame(INTRO + 0.5, state);
+    draw(PUZ ? 0 : INTRO + 0.5, state);
     $('cap').value = caption(state);
     $('status').textContent = 'Daily #' + day + ': ' + state.mons.map(function (m) { return m.n; }).join(', ') +
       (state.rates ? '' : '  (fewer than ' + MIN_PLAYERS_FOR_STATS + ' players, so no % shown)') +
@@ -335,10 +631,10 @@
     rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
     var done = new Promise(function (res) { rec.onstop = res; });
     var aStart = ac.currentTime + 0.25;
-    var criesOk = await schedule(ac, dest, aStart, state);
+    var criesOk = await (PUZ ? schedulePuzzle : schedule)(ac, dest, aStart, state);
     // Draw the first silhouette and let it reach the screen before recording, so the video's first
     // frame (the cover on Instagram and TikTok) is never a leftover preview or an empty frame
-    frame(0, state);
+    draw(0, state);
     await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
     rec.start(250);
     while (ac.currentTime < aStart) await new Promise(function (r) { setTimeout(r, 5); });
@@ -346,7 +642,7 @@
     await new Promise(function (resolve) {
       (function tick() {
         var t = (performance.now() - t0) / 1000;
-        frame(Math.min(t, TOTAL), state);
+        draw(Math.min(t, TOTAL), state);
         $('status').textContent = 'Rendering… ' + Math.min(100, Math.round(t / TOTAL * 100)) + '%  (keep this tab in front)';
         if (t < TOTAL + 0.2) requestAnimationFrame(tick); else resolve();
       })();
@@ -386,7 +682,7 @@
   $('day').addEventListener('change', function () { preview().catch(function () {}); });
   $('go').addEventListener('click', function () { render().catch(function () { $('go').disabled = false; }); });
   $('week').addEventListener('click', function () { renderWeek(); });
-  window.__videoFrame = function (t) { if (state) frame(t, state); };
+  window.__videoFrame = function (t) { if (state) draw(t, state); };
   preview().catch(function () {});
 })();
 </script>
