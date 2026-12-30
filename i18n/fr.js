@@ -615,4 +615,13 @@ window.NEA_UI = {
   "Share this code with your friends:": "Partage ce code avec tes amis :",
   "Your name": "Ton nom",
   "Leave the game? You can come back with the same link.": "Quitter la partie ? Tu peux revenir avec le même lien.",
+  "Shiny": "Chromatique",
+  "✨ Shiny! ✨": "✨ Chromatique ! ✨",
+  "You caught a shiny {name}!": "Tu as attrapé un {name} chromatique !",
+  "📤 Share": "📤 Partager",
+  "I caught a shiny {name} in NameEmAll!": "J'ai attrapé un {name} chromatique dans NameEmAll !",
+  "A 1 in {count} chance": "Une chance sur {count}",
+  "Can you find one?": "Et toi, tu en trouveras un ?",
+  "Shiny Hunter": "Chasseur de chromatiques",
+  "Find a shiny Pokémon. Every name has a 1 in {count} chance": "Trouve un Pokémon chromatique. Chaque nom a une chance sur {count}",
 };

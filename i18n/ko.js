@@ -615,4 +615,13 @@ window.NEA_UI = {
   "Share this code with your friends:": "이 코드를 친구에게 공유하세요:",
   "Your name": "내 이름",
   "Leave the game? You can come back with the same link.": "게임에서 나갈까요? 같은 링크로 돌아올 수 있습니다.",
+  "Shiny": "색이 다른 포켓몬",
+  "✨ Shiny! ✨": "✨ 색이 다르다! ✨",
+  "You caught a shiny {name}!": "색이 다른 {name} 잡았다!",
+  "📤 Share": "📤 공유",
+  "I caught a shiny {name} in NameEmAll!": "NameEmAll에서 색이 다른 {name} 잡았다!",
+  "A 1 in {count} chance": "{count}분의 1 확률",
+  "Can you find one?": "너도 찾을 수 있을까?",
+  "Shiny Hunter": "이로치 헌터",
+  "Find a shiny Pokémon. Every name has a 1 in {count} chance": "색이 다른 포켓몬을 찾기. 이름을 맞힐 때마다 {count}분의 1 확률",
 };

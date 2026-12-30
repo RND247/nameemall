@@ -602,4 +602,13 @@ window.NEA_UI = {
   "Share this code with your friends:": "把这个代码分享给好友：",
   "Your name": "你的名字",
   "Leave the game? You can come back with the same link.": "离开游戏？你可以用同一个链接回来。",
+  "Shiny": "异色",
+  "✨ Shiny! ✨": "✨ 异色！ ✨",
+  "You caught a shiny {name}!": "你抓到了异色{name}！",
+  "📤 Share": "📤 分享",
+  "I caught a shiny {name} in NameEmAll!": "我在 NameEmAll 抓到了异色{name}！",
+  "A 1 in {count} chance": "{count}分之一的概率",
+  "Can you find one?": "你能找到吗？",
+  "Shiny Hunter": "异色猎人",
+  "Find a shiny Pokémon. Every name has a 1 in {count} chance": "找到一只异色宝可梦。每说出一个名字都有{count}分之一的概率",
 };

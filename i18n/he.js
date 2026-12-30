@@ -602,4 +602,13 @@ window.NEA_UI = {
   "Share this code with your friends:": "שתפו את הקוד הזה עם חברים:",
   "Your name": "השם שלך",
   "Leave the game? You can come back with the same link.": "לצאת מהמשחק? אפשר לחזור עם אותו קישור.",
+  "Shiny": "שייני",
+  "✨ Shiny! ✨": "✨ שייני! ✨",
+  "You caught a shiny {name}!": "תפסת {name} שייני!",
+  "📤 Share": "📤 שיתוף",
+  "I caught a shiny {name} in NameEmAll!": "תפסתי {name} שייני ב-NameEmAll!",
+  "A 1 in {count} chance": "סיכוי של 1 ל-{count}",
+  "Can you find one?": "תצליחו למצוא אחד?",
+  "Shiny Hunter": "צייד השייני",
+  "Find a shiny Pokémon. Every name has a 1 in {count} chance": "למצוא פוקימון שייני. לכל שם יש סיכוי של 1 ל-{count}",
 };

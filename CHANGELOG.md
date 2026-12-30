@@ -6,6 +6,13 @@ version.txt is posted to the Discord #announcements channel automatically
 fixes can ship quietly. Keep it short, plain and in players' words.
 To attach screenshots, add lines like "Image: press/screenshot.png" (a file in this repo, up to 4).
 
+## v1.29.0
+
+- ✨ Shiny Pokémon are here! Every name has a 1 in 1024 chance of being shiny
+- Shinies get their own animation and keep their shiny sprite on your board
+- Caught one? Share it with your friends
+- New achievement: ✨ Shiny Hunter
+
 ## v1.27.1
 
 - Pombon, Browt and Gecqua are now in the Fire, Grass and Water quizzes

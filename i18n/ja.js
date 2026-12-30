@@ -641,4 +641,13 @@ window.NEA_UI = {
   "Share this code with your friends:": "このコードを友だちに送ってください：",
   "Your name": "あなたの名前",
   "Leave the game? You can come back with the same link.": "ゲームから退出しますか？同じリンクで戻れます。",
+  "Shiny": "色違い",
+  "✨ Shiny! ✨": "✨ 色違い！ ✨",
+  "You caught a shiny {name}!": "色違いの{name}をゲットした！",
+  "📤 Share": "📤 シェア",
+  "I caught a shiny {name} in NameEmAll!": "NameEmAllで色違いの{name}をゲットした！",
+  "A 1 in {count} chance": "{count}分の1の確率",
+  "Can you find one?": "きみも見つけられる？",
+  "Shiny Hunter": "色違いハンター",
+  "Find a shiny Pokémon. Every name has a 1 in {count} chance": "色違いのポケモンを見つける。名前を答えるたびに{count}分の1の確率",
 };

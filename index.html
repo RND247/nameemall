@@ -1040,6 +1040,39 @@ body.creator-v .creator-banner.small .cb-title { font-size: 1.05rem; }
 .big-pop .bp-by { font-size: 1.1rem; font-weight: 800; color: #bf94ff; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
 @keyframes bigPopIn { 0% { transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); opacity: 0; } 70% { transform: translate(-50%, -50%) scale(1.06) rotate(2deg); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .big-pop { animation: fadeOut 0.35s ease 1.25s forwards; } }
+/* ── Shiny Pokémon ── */
+.shiny-star, .shiny-bit { background: #ffe98a; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.card .shiny-star { position: absolute; top: 3px; right: 3px; width: 15px; height: 15px; background: #ffd21f; z-index: 6; animation: shinyTwinkle 3.2s ease-in-out infinite; }
+.card.shiny { background-image: radial-gradient(circle at 50% 42%, rgba(255,226,120,.5), rgba(255,226,120,0) 68%) !important; }
+.card.missed .shiny-star, .card.unrevealed .shiny-star { display: none; }
+@keyframes shinyTwinkle { 0%, 60%, 100% { transform: scale(.8); opacity: .85; } 78% { transform: scale(1.25) rotate(45deg); opacity: 1; } }
+.shiny-burst { position: absolute; width: 0; height: 0; z-index: 60; pointer-events: none; }
+.shiny-bit { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; opacity: 0; animation: shinyFly 1.2s cubic-bezier(.15,.7,.4,1) both; }
+@keyframes shinyFly { 0% { transform: translate(0,0) scale(0); opacity: 0; } 25% { opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(180deg); opacity: 0; } }
+.shiny-pop { position: fixed; inset: 0; z-index: 998; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 52%, rgba(10,6,30,.25), rgba(10,6,30,.72)); animation: shinyFade var(--ms) ease both; }
+.shiny-pop::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; animation: shinyFlash .7s ease-out .12s both; }
+.shiny-pop .sp-in { position: relative; display: flex; flex-direction: column; align-items: center; --w: min(48vh, 72vw, calc(var(--stage-w, 100vw) * 0.74)); }
+.shiny-pop .sp-in > * { position: relative; }
+.shiny-pop .sp-rays { position: absolute; left: 50%; top: calc(var(--w) / 2); width: calc(var(--w) * 1.7); height: calc(var(--w) * 1.7); margin: calc(var(--w) * -.85) 0 0 calc(var(--w) * -.85); border-radius: 50%; background: repeating-conic-gradient(rgba(255,224,110,.6) 0 9deg, rgba(255,224,110,0) 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%); animation: shinySpin 14s linear infinite; }
+.shiny-pop .sp-stars { position: absolute; left: 50%; top: calc(var(--w) / 2); }
+.shiny-pop .sp-stars .shiny-bit { width: 34px; height: 34px; left: -17px; top: -17px; animation-duration: 1.9s; }
+.shiny-pop img { width: var(--w); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 26px rgba(255,224,110,.75)); animation: shinyIn .9s cubic-bezier(.2,1.4,.4,1) both; }
+.shiny-pop img.pixel { image-rendering: pixelated; }
+.shiny-pop .sp-tag { margin-top: -4px; font-size: clamp(1.1rem, 3vh, 1.7rem); font-weight: 900; color: #ffe14d; text-shadow: 0 2px 0 #3a2500, 0 0 16px rgba(255,214,60,.8); }
+.shiny-pop .bp-name { font-size: clamp(1.8rem, 5vh, 3.2rem); font-weight: 900; text-transform: uppercase; color: #fff; -webkit-text-stroke: 2px #111; paint-order: stroke fill; text-shadow: 0 3px 0 #111, 0 6px 18px rgba(0,0,0,.5); text-align: center; line-height: 1.05; }
+.shiny-pop .bp-by { font-size: 1.1rem; font-weight: 800; color: #bf94ff; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+@keyframes shinyFade { 0% { opacity: 0; } 6% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes shinyFlash { 0% { opacity: 0; } 30% { opacity: .55; } 100% { opacity: 0; } }
+@keyframes shinyIn { 0% { transform: scale(.2) rotate(-14deg); opacity: 0; } 65% { transform: scale(1.1) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+@keyframes shinySpin { to { transform: rotate(360deg); } }
+.shiny-pop.calm::after { display: none; }
+.shiny-pop.calm .sp-rays, .shiny-pop.calm img { animation: none; }
+.shiny-card { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 210; display: flex; align-items: center; gap: 10px; max-width: min(460px, calc(var(--stage-w, 100vw) - 24px)); width: max-content; padding: 8px 10px; border-radius: 14px; background: #1d1838; border: 2px solid #ffd84a; box-shadow: 0 10px 34px rgba(0,0,0,.5), 0 0 18px rgba(255,216,74,.35); color: #fff; font-size: .9rem; font-weight: 700; animation: shinyCardIn .35s ease-out; }
+.shiny-card img { width: 52px; height: 52px; image-rendering: pixelated; flex: none; }
+.shiny-card .sc-share { flex: none; border: 0; border-radius: 9px; padding: 9px 14px; font: inherit; font-weight: 800; background: #ffd84a; color: #241a00; cursor: pointer; }
+.shiny-card .sc-close { flex: none; border: 0; background: none; color: #c9c4e0; font: inherit; font-size: 1rem; padding: 8px; cursor: pointer; }
+@keyframes shinyCardIn { from { transform: translate(-50%, 24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .card .shiny-star, .shiny-card { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .creator-banner, .creator-spot.pop { animation: fadeOut 0.5s ease 2.1s forwards; } }
 @media (prefers-reduced-motion: reduce) { .creator-banner.small { animation: fadeOut 0.4s ease 1.5s forwards; } }
 .lang-select { background: var(--bg2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; padding: 3px 6px; cursor: pointer; }
@@ -2489,6 +2522,48 @@ const Q = (function() {
   }
   let items = [];
   let foundSet = new Set();
+
+  // ── Shiny Pokémon ──
+  // Every Pokémon a player (or their live chat) names has a 1 in SHINY_ODDS chance of being shiny.
+  // shinySet holds the Pokédex numbers that are shiny on the board being played. nea_shiny keeps every
+  // catch for good, so it can still be shared after a reset. Gen 10 has no shiny sprites yet.
+  var SHINY_ODDS = 1024, SHINY_MS = 3600;
+  let shinySet = new Set();
+  var shinyLog = [], shinyUntil = 0;
+  try { var _sl = JSON.parse(localStorage.getItem('nea_shiny')); if (Array.isArray(_sl)) shinyLog = _sl; } catch(e) {}
+  // For testing on this computer only: localhost/?shiny=1 makes every Pokémon shiny, ?shiny=10 one in ten
+  try {
+    var _so = parseInt(new URLSearchParams(location.search).get('shiny'), 10);
+    if (_so > 0 && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) SHINY_ODDS = _so;
+  } catch(e) {}
+  function shinyCan(w) { return !!w && w.id <= 1025 && /\/sprites\/pokemon\/\d+\.png$/.test(w.s || ''); }
+  function shinyUrl(url) { return url.replace(/\/sprites\/pokemon\/(?!shiny\/|other\/)/, '/sprites/pokemon/shiny/'); }
+  function isShiny(w) { return shinySet.has(w.id) && shinyCan(w); }
+  function spriteOf(w) { return isShiny(w) ? shinyUrl(w.s) : w.s; }
+  function shinyShowing() { return Date.now() < shinyUntil; }
+  function shinyPaint(c, w) {
+    var on = isShiny(w);
+    c.querySelector('.poke-sprite').src = spriteOf(w);
+    c.classList.toggle('shiny', on);
+    var star = c.querySelector('.shiny-star');
+    if (on && !star) {
+      star = document.createElement('span');
+      star.className = 'shiny-star'; star.title = t('Shiny');
+      c.appendChild(star);
+    } else if (!on && star) star.remove();
+  }
+  function shinyRoll(idx, by) {
+    var w = items[idx];
+    if (!shinyCan(w) || Math.random() * SHINY_ODDS >= 1) return false;
+    shinySet.add(w.id);
+    shinyUntil = Date.now() + SHINY_MS;
+    // A viewer's catch is theirs: it shows on the board, but not in the player's own collection
+    if (!by) {
+      shinyLog.push({ id: w.id, at: Date.now() });
+      try { localStorage.setItem('nea_shiny', JSON.stringify(shinyLog)); } catch(e) {}
+    }
+    return true;
+  }
   let displayOrder = [];
   let timerInterval = null;
   let startTime = null;
@@ -2751,6 +2826,7 @@ const Q = (function() {
   function onNamed(matches, by) {
     var isDailyTab = currentTab === 'daily';
     if (!timerRunning && !givenUp) startTimer();
+    var shinies = matches.filter(function(idx) { return shinyRoll(idx, by); });
     for (const idx of matches) { foundSet.add(idx); revealCard(idx, false); if (!by) toast(items[idx]); }
     if (by) chatOnNamed(matches, by);
     if (!howtoSeen()) dismissHowto();
@@ -2766,6 +2842,7 @@ const Q = (function() {
     if (currentTab === 'pokemon') { if (pokedexHints) markHint('sil'); if (spellHints) markHint('spell'); if (letterHints) markHint('letter'); if (typeHints) markHint('type'); }
     clearTimeout(spellTimer);
     if (currentTab === 'pokemon' || isDailyTab) { creatorOnNamed(matches, by); if (!by) achOnNamed(matches); }
+    if (shinies.length) shinyCaught(shinies, by, isDailyTab ? 'daily' : 'pokemon');
     if ((currentTab === 'pokemon' || currentTab === 'mandarin') && foundSet.size === matches.length) {
       track('game_start', { game_mode: currentTab, order_mode: orderMode, total: items.length, theme: currentTab === 'pokemon' && themeInfo ? themeInfo.slug : undefined, difficulty: currentTab === 'pokemon' ? difficulty : undefined });
     }
@@ -2815,7 +2892,7 @@ const Q = (function() {
   function toastDupe(w) {
     var el = document.createElement('div');
     el.className = 'toast toast-dupe';
-    el.innerHTML = '<img src="' + w.s + '" alt=""> ' + t('{name} - already found!', { name: displayName(w) });
+    el.innerHTML = '<img src="' + spriteOf(w) + '" alt=""> ' + t('{name} - already found!', { name: displayName(w) });
     $toasts.appendChild(el);
     setTimeout(function() { el.remove(); }, 2000);
   }
@@ -3297,7 +3374,7 @@ const Q = (function() {
     c.dataset.formIdx = fi;
     var form = forms[fi];
     var sprite = c.querySelector('.poke-sprite');
-    if (sprite && form.s) sprite.src = form.s;
+    if (sprite && form.s) sprite.src = c.classList.contains('shiny') ? shinyUrl(form.s) : form.s;
     var lbl = c.querySelector('.form-label');
     if (!lbl) { lbl = document.createElement('span'); lbl.className = 'form-label'; c.appendChild(lbl); }
     lbl.textContent = form.l === 'Normal' ? '' : form.l;
@@ -3356,7 +3433,7 @@ const Q = (function() {
       c.querySelector('.english').textContent = displayMeaning(w);
       c.title = w.t + ' (' + w.p + ') - ' + fullMeaning(w);
     } else {
-      c.querySelector('.poke-sprite').src = w.s;
+      shinyPaint(c, w);
       c.querySelector('.poke-name').textContent = displayName(w);
       c.querySelector('.poke-gen').textContent = w.g;
       addFormToggle(c, w);
@@ -3375,7 +3452,7 @@ const Q = (function() {
       c.querySelector('.english').textContent = displayMeaning(w);
       c.title = w.t + ' (' + w.p + ') - ' + fullMeaning(w);
     } else {
-      c.querySelector('.poke-sprite').src = w.s;
+      shinyPaint(c, w);
       c.querySelector('.poke-name').textContent = displayName(w);
       c.querySelector('.poke-gen').textContent = w.g;
       addFormToggle(c, w);
@@ -3390,7 +3467,7 @@ const Q = (function() {
     if (currentTab === 'mandarin') {
       el.innerHTML = '<span class="tc">' + w.t + '</span> ' + w.p + ' - ' + displayMeaning(w);
     } else {
-      el.innerHTML = '<img src="' + w.s + '" alt=""> ' + displayName(w);
+      el.innerHTML = '<img src="' + spriteOf(w) + '" alt=""> ' + displayName(w);
       var by = adoptedBy(w);
       if (by) {
         el.classList.add('adopted');
@@ -3445,7 +3522,7 @@ const Q = (function() {
       node.className = 'evo-node';
       if (w) {
         var img = document.createElement('img');
-        img.src = w.s; img.alt = displayName(w);
+        img.src = spriteOf(w); img.alt = displayName(w);
         node.appendChild(img);
         var nm = document.createElement('div');
         nm.className = 'fm-name'; nm.textContent = displayName(w);
@@ -3666,11 +3743,11 @@ const Q = (function() {
     const fi = parseInt(card.dataset.formIdx || '0') || 0;
     const form = pokeForms && pokeForms[String(id)] ? pokeForms[String(id)][fi] : null;
     const formLabel = form && form.l !== 'Normal' ? form.l : '';
-    const formSprite = form && form.s ? form.s : w.s;
+    const formSprite = card.classList.contains('shiny') ? shinyUrl(form && form.s ? form.s : w.s) : (form && form.s ? form.s : w.s);
     const formTypes = form && form.t && form.t.length ? form.t : null;
 
     $('pp-sprite').src = formSprite;
-    $('pp-name').textContent = formLabel ? displayName(w) + ' (' + t(formLabel) + ')' : displayName(w);
+    $('pp-name').textContent = (card.classList.contains('shiny') ? '✨ ' : '') + (formLabel ? displayName(w) + ' (' + t(formLabel) + ')' : displayName(w));
     $('pp-id').textContent = '#' + String(id).padStart(4, '0');
     $('pp-region').textContent = w.g;
     $('pp-types').innerHTML = '';
@@ -3769,14 +3846,15 @@ const Q = (function() {
   }
   function save() {
     if (currentTab === 'pokemon' && !difficulty) return;
-    localStorage.setItem(saveKey(), JSON.stringify({ f: Array.from(foundSet), e: elapsedMs, o: displayOrder, g: Array.from(selectedGens), gu: givenUp || undefined, h: hintsUsed || undefined, hk: hintsUsed ? hintCode() : undefined, df: currentTab === 'pokemon' ? difficulty : undefined }));
+    localStorage.setItem(saveKey(), JSON.stringify({ f: Array.from(foundSet), e: elapsedMs, o: displayOrder, g: Array.from(selectedGens), gu: givenUp || undefined, h: hintsUsed || undefined, hk: hintsUsed ? hintCode() : undefined, df: currentTab === 'pokemon' ? difficulty : undefined, sh: shinySet.size ? Array.from(shinySet) : undefined }));
   }
   function load() {
+    shinySet = new Set();
     try {
       const d = JSON.parse(localStorage.getItem(saveKey()));
       if (d && d.f && d.f.length) {
         if (d.g) { var savedGens = new Set(d.g); if (savedGens.size !== selectedGens.size || ![...savedGens].every(g => selectedGens.has(g))) return false; }
-        foundSet = new Set(d.f); elapsedMs = d.e || 0; givenUp = !!d.gu; hintsUsed = !!d.h; hintKinds = hintKindsFromCode(d.hk, d.h); if (d.o && d.o.length === items.length) displayOrder = d.o; return true;
+        foundSet = new Set(d.f); shinySet = new Set(d.sh || []); elapsedMs = d.e || 0; givenUp = !!d.gu; hintsUsed = !!d.h; hintKinds = hintKindsFromCode(d.hk, d.h); if (d.o && d.o.length === items.length) displayOrder = d.o; return true;
       }
     } catch(e) {}
     return false;
@@ -3829,7 +3907,7 @@ const Q = (function() {
       neaConfirm(t('Reset? All progress will be lost.')).then(function(ok) { if (ok) reset(true); });
       return;
     }
-    givenUp = false; hintsUsed = false; hintKinds = noHintKinds(); foundSet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
+    givenUp = false; hintsUsed = false; hintKinds = noHintKinds(); foundSet = new Set(); shinySet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
     orderMode = 'dex-gens';
     $('mode-slider').querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b.dataset.order === 'dex-gens'); });
     updateQuizLabel();
@@ -4930,7 +5008,7 @@ const Q = (function() {
     duelFinishOpponent = false;
     duelDecisionShown = false;
     var _dec = $('duel-decided-overlay'); if (_dec) _dec.classList.remove('active');
-    foundSet = new Set();
+    foundSet = new Set(); shinySet = new Set();
     elapsedMs = 0;
     buildIndex();
 
@@ -5076,7 +5154,7 @@ const Q = (function() {
 
     if (isMe) {
       c.className = 'card duel-mine ' + colorClass;
-      c.querySelector('.poke-sprite').src = w.s;
+      shinyPaint(c, w);
       c.querySelector('.poke-name').textContent = displayName(w);
       c.querySelector('.poke-gen').textContent = w.g;
       applyTypeBg(c, w);
@@ -5091,7 +5169,7 @@ const Q = (function() {
     if (!duelActive) return;
     const matches = findAllMatches(val);
     if (matches.length > 0) {
-      var newReveals = [];
+      var newReveals = [], shinies = [];
       for (const idx of matches) {
         if (duelMyRevealed.has(idx)) continue;
         duelMyRevealed.add(idx);
@@ -5100,9 +5178,11 @@ const Q = (function() {
           duelOwner[idx] = duelRole;
           if (duelRole === 'blue') duelBlue.add(idx); else duelRed.add(idx);
         }
+        if (shinyRoll(idx)) shinies.push(idx);
         duelRevealCard(idx, duelOwner[idx], true);
         newReveals.push(idx);
       }
+      if (shinies.length) shinyCaught(shinies, null, 'duel');
       if (newReveals.length > 0) {
         for (var ti = 0; ti < newReveals.length; ti++) {
           trackPokemon('pokemon_named', newReveals[ti], { game_mode: 'duel', guess_number: duelMyRevealed.size - newReveals.length + ti + 1 });
@@ -5299,7 +5379,7 @@ const Q = (function() {
     duelDecisionShown = false;
     var _dec = $('duel-decided-overlay'); if (_dec) _dec.classList.remove('active');
     elapsedMs = msg.elapsedMs;
-    foundSet = new Set();
+    foundSet = new Set(); shinySet = new Set();
 
     function render(data) {
       dataSources['pokemon'] = data;
@@ -6107,6 +6187,7 @@ const Q = (function() {
       dailyBuildItems(data, todayStr, mode);
       if (review && review.order && review.order.length === items.length) displayOrder = review.order.slice();
 
+      shinySet = new Set(review && review.shiny || []);
       foundSet = new Set(review && review.foundOrder ? review.foundOrder.filter(function(i) { return i >= 0 && i < items.length; }) : []);
       elapsedMs = review ? (review.time || 0) : 0;
       completedFamilies = new Set();
@@ -6294,7 +6375,8 @@ const Q = (function() {
       gaveUp: !won,
       dailyNum: dailyState.dailyNum,
       order: displayOrder.slice(),
-      foundOrder: Array.from(foundSet)
+      foundOrder: Array.from(foundSet),
+      shiny: shinySet.size ? Array.from(shinySet) : undefined
     };
     dailyState.lastResult = result;
 
@@ -6582,7 +6664,7 @@ const Q = (function() {
     coopRevealed = new Set();
     coopFinishMe = false;
     coopFinishOpponent = false;
-    foundSet = new Set();
+    foundSet = new Set(); shinySet = new Set();
     completedFamilies = new Set();
     completedRegions = new Set();
     elapsedMs = 0;
@@ -6699,7 +6781,7 @@ const Q = (function() {
     if (!c) return;
     const w = items[idx];
     c.className = 'card coop-found';
-    c.querySelector('.poke-sprite').src = w.s;
+    shinyPaint(c, w);
     c.querySelector('.poke-name').textContent = displayName(w);
     c.querySelector('.poke-gen').textContent = w.g;
     applyTypeBg(c, w);
@@ -6710,13 +6792,15 @@ const Q = (function() {
     if (!coopActive) return;
     const matches = findAllMatches(val);
     if (matches.length > 0) {
-      var newReveals = [];
+      var newReveals = [], shinies = [];
       for (const idx of matches) {
         if (coopRevealed.has(idx)) continue;
         coopRevealed.add(idx);
+        if (shinyRoll(idx)) shinies.push(idx);
         coopRevealCard(idx);
         newReveals.push(idx);
       }
+      if (shinies.length) shinyCaught(shinies, null, 'coop');
       if (newReveals.length > 0) {
         var prevMine = document.querySelector('.card.coop-last-mine');
         if (prevMine) prevMine.classList.remove('coop-last-mine');
@@ -6906,7 +6990,7 @@ const Q = (function() {
     coopFinishMe = false;
     coopFinishOpponent = false;
     elapsedMs = msg.elapsedMs;
-    foundSet = new Set();
+    foundSet = new Set(); shinySet = new Set();
     completedFamilies = new Set();
     completedRegions = new Set();
 
@@ -7652,7 +7736,7 @@ const Q = (function() {
       items = currentTab === 'pokemon' ? filterByGens(data, selectedGens) : data;
     }
     showThemeBanner();
-    foundSet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
+    foundSet = new Set(); shinySet = new Set(); elapsedMs = 0; completedFamilies = new Set(); completedRegions = new Set();
     $timer.textContent = '00:00'; $input.value = ''; $input.disabled = false;
     $('total-count').textContent = items.length;
     buildIndex();
@@ -8090,7 +8174,8 @@ const Q = (function() {
       { id: 'duel5', cat: 'Multiplayer', icon: '🥇', title: 'Duel Champion', desc: 'Win {count} Duels', n: 5, p: [Math.min(achStats.duelWins, 5), 5] },
       { id: 'coop', cat: 'Multiplayer', icon: '🤝', title: 'Better Together', desc: 'Finish a Co-Op game', p: flag(achStats.coop) },
       { id: 'combo', cat: 'Just for fun', icon: '💥', title: 'Combo King', desc: 'Name {count} Pokémon in a row, each within 5 seconds', n: 10, p: [Math.min(achStats.comboBest, 10), 10] },
-      { id: 'share', cat: 'Just for fun', icon: '📣', title: 'Show-Off', desc: 'Share a result with friends', p: flag(achStats.share) }
+      { id: 'share', cat: 'Just for fun', icon: '📣', title: 'Show-Off', desc: 'Share a result with friends', p: flag(achStats.share) },
+      { id: 'shiny', cat: 'Just for fun', icon: '✨', title: 'Shiny Hunter', desc: 'Find a shiny Pokémon. Every name has a 1 in {count} chance', n: 1024, p: flag(shinyLog.length) }
     );
     if (achUnlocked.d_hanukkah8 || dailyTodayStr() <= HANUKKAH.end) {
       var at = 0; list.forEach(function(a, i) { if (a.id === 'set_hanukkah') at = i + 1; });
@@ -8104,7 +8189,7 @@ const Q = (function() {
   }
   // Item and gym badge sprites (from PokéAPI), stored with the site in img/ach/
   // Achievements without a sprite in img/ach/ yet show their emoji instead
-  var ACH_EMOJI_ONLY = { run_hard: '🔴', set_xmas: '🎄', d_xmas7: '⭐', set_puzzle: '🧩' };
+  var ACH_EMOJI_ONLY = { run_hard: '🔴', set_xmas: '🎄', d_xmas7: '⭐', set_puzzle: '🧩', shiny: '✨' };
   function achIconHtml(a) {
     if (ACH_EMOJI_ONLY[a.id]) return '<span class="ach-img ach-emoji" aria-hidden="true">' + a.icon + '</span>';
     var badge = /^region_(kanto|johto|hoenn|sinnoh|unova|kalos)$/.test(a.id);
@@ -9070,7 +9155,8 @@ const Q = (function() {
     achResetSnap = new Set(snap);
     achUnlocked = {}; achDex = new Set(); achStats = achDefaultStats(); achStats.backfilled = 1;
     achCombo = { n: 0, last: 0 };
-    try { localStorage.setItem('nea_ach_reset', JSON.stringify(snap)); localStorage.setItem('nea_ach_seen', '0'); } catch(e) {}
+    shinyLog = [];
+    try { localStorage.removeItem('nea_shiny'); localStorage.setItem('nea_ach_reset', JSON.stringify(snap)); localStorage.setItem('nea_ach_seen', '0'); } catch(e) {}
     achSaveAll();
     track('achievements_reset', {});
     try { localStorage.removeItem('nea_skin_seen'); } catch(e) {}
@@ -9464,7 +9550,7 @@ const Q = (function() {
   function creatorSpotlight(w, by) {
     var el = $('creator-spot');
     if (!el || !w) return;
-    el.innerHTML = '<img src="' + w.s + '" alt=""><div><div class="cs-name"></div><div class="cs-num">#' + w.id + '</div>' +
+    el.innerHTML = '<img src="' + spriteOf(w) + '" alt=""><div><div class="cs-name"></div><div class="cs-num">#' + w.id + '</div>' +
       (by ? '<div class="cs-by"></div>' : '') + '</div>';
     el.querySelector('.cs-name').textContent = displayName(w);
     if (by) { var b = el.querySelector('.cs-by'); b.textContent = '💬 ' + by.name; if (by.color) b.style.color = by.color; }
@@ -9507,9 +9593,80 @@ const Q = (function() {
     img.onerror = function() { if (!tried && img.src !== w.s) { tried = true; img.src = w.s; } };
     img.src = bigPopArt(w);
   }
+  // ── Shiny moment: the artwork over turning light rays, a burst of stars, then a small card to share it ──
+  function shinyCaught(idxs, by, mode) {
+    var list = idxs.map(function(i) { return items[i]; }), w = list[list.length - 1];
+    list.forEach(function(p) { track('shiny_found', { pokemon_name: p.n, pokemon_id: p.id, game_mode: mode, source: by ? 'chat' : 'player' }); });
+    idxs.forEach(shinyBurst);
+    shinyPop(w, by);
+    if (by) return;
+    setTimeout(function() { shinyCard(w); }, SHINY_MS - 300);
+    setTimeout(function() { achCheck(false); }, 400);
+  }
+  function shinyStars(box, n, dist) {
+    for (var k = 0; k < n; k++) {
+      var st = document.createElement('i'), ang = (k / n) * Math.PI * 2 + Math.random() * 0.4, d = dist * (0.65 + Math.random() * 0.5);
+      st.className = 'shiny-bit';
+      st.style.setProperty('--dx', (Math.cos(ang) * d).toFixed(1) + 'px');
+      st.style.setProperty('--dy', (Math.sin(ang) * d).toFixed(1) + 'px');
+      st.style.setProperty('--s', (0.5 + Math.random()).toFixed(2));
+      st.style.animationDelay = (Math.random() * 0.25).toFixed(2) + 's';
+      box.appendChild(st);
+    }
+  }
+  // Stars out of the square itself. Waits for the board to scroll to it.
+  function shinyBurst(idx) {
+    if (skinCalm()) return;
+    setTimeout(function() {
+      var c = $('c' + idx), q = c && c.getBoundingClientRect();
+      if (!q || !q.width) return;
+      var b = document.createElement('div');
+      b.className = 'shiny-burst';
+      b.style.left = (q.left + q.width / 2 + window.scrollX) + 'px'; b.style.top = (q.top + q.height / 2 + window.scrollY) + 'px';
+      shinyStars(b, 14, q.width * 0.95);
+      document.body.appendChild(b);
+      setTimeout(function() { b.remove(); }, 1600);
+    }, 500);
+  }
+  function shinyPopClear() { var o = document.querySelector('.shiny-pop'); if (o) o.remove(); }
+  function shinyPop(w, by) {
+    bigPopSeq++; bigPopClear(); shinyPopClear();
+    var el = document.createElement('div'), calm = skinCalm();
+    el.className = 'shiny-pop' + (calm ? ' calm' : '');
+    el.style.setProperty('--ms', SHINY_MS + 'ms');
+    el.innerHTML = '<div class="sp-in"><div class="sp-rays"></div><div class="sp-stars"></div><img alt=""><div class="sp-tag"></div><div class="bp-name"></div>' + (by ? '<div class="bp-by"></div>' : '') + '</div>';
+    var img = el.querySelector('img');
+    img.onerror = function() { img.onerror = null; img.classList.add('pixel'); img.src = shinyUrl(w.s); };
+    img.src = shinyArt(w);
+    el.querySelector('.sp-tag').textContent = t('✨ Shiny! ✨');
+    el.querySelector('.bp-name').textContent = displayName(w);
+    if (by) { var b = el.querySelector('.bp-by'); b.textContent = '💬 ' + by.name; if (by.color) b.style.color = by.color; }
+    if (!calm) shinyStars(el.querySelector('.sp-stars'), 26, Math.min(window.innerWidth, window.innerHeight) * 0.42);
+    document.body.appendChild(el);
+    setTimeout(function() { el.remove(); }, SHINY_MS);
+  }
+  function shinyArt(w) { return w.s.replace('/sprites/pokemon/', '/sprites/pokemon/other/official-artwork/shiny/'); }
+  // The game keeps running and the name box keeps the focus: the card waits in a corner until it is used or closed
+  function shinyCard(w) {
+    var old = document.querySelector('.shiny-card'); if (old) old.remove();
+    var el = document.createElement('div');
+    el.className = 'shiny-card'; el.setAttribute('role', 'status');
+    el.innerHTML = '<img alt=""><div class="sc-text"></div><button type="button" class="sc-share"></button><button type="button" class="sc-close">✕</button>';
+    el.querySelector('img').src = shinyUrl(w.s);
+    el.querySelector('.sc-text').textContent = t('You caught a shiny {name}!', { name: displayName(w) });
+    el.querySelector('.sc-share').textContent = t('📤 Share');
+    var x = el.querySelector('.sc-close');
+    x.title = t('Close'); x.setAttribute('aria-label', x.title);
+    el.addEventListener('mousedown', function(e) { e.preventDefault(); });
+    x.addEventListener('click', function() { el.remove(); });
+    el.querySelector('.sc-share').addEventListener('click', function() { el.remove(); shinyShareOpen(w.id); });
+    document.body.appendChild(el);
+    setTimeout(function() { el.remove(); }, 30000);
+  }
   function creatorOnNamed(matches, by) {
     if (creatorCfg.on ? creatorCfg.spotlight : spotlightEnabled) creatorSpotlight(items[matches[matches.length - 1]], by);
-    if (creatorCfg.on ? creatorCfg.bigpop : bigPopEnabled) creatorBigPop(items[matches[matches.length - 1]], by);
+    // A shiny has its own, bigger moment: regular pop-ups wait until it is over
+    if (!shinyShowing() && (creatorCfg.on ? creatorCfg.bigpop : bigPopEnabled)) creatorBigPop(items[matches[matches.length - 1]], by);
     if (!creatorCfg.on) return;
     var now = Date.now();
     creatorCombo.n = now - creatorCombo.last < 5000 ? creatorCombo.n + matches.length : matches.length;
@@ -9685,7 +9842,8 @@ const Q = (function() {
       img.onload = function() { fin(true); };
       img.onerror = function() { fin(false); };
       setTimeout(function() { fin(false); }, 4000);
-      img.src = src;
+      // The board's copy of a sprite sits in the offline cache in a form a canvas can't use, so ask for a separate one
+      img.src = /^https:\/\/cdn\.jsdelivr/.test(src) ? src + '?share' : src;
     });
   }
   function shareRoundRect(ctx, x, y, w, h, r) {
@@ -9778,7 +9936,7 @@ const Q = (function() {
     // A row of Pokémon the player named
     var found = Array.from(foundSet), picks = [];
     while (found.length && picks.length < 6) picks.push(found.splice(Math.floor(Math.random() * found.length), 1)[0]);
-    var urls = picks.map(function(i) { return items[i] && items[i].s; }).filter(Boolean);
+    var urls = picks.map(function(i) { return items[i] && spriteOf(items[i]); }).filter(Boolean);
     return Promise.all(urls.map(shareLoadImg)).then(function(imgs) {
       var size = 124, gap = 16, n = imgs.length;
       var x0 = (SHARE_W - (n * size + (n - 1) * gap)) / 2;
@@ -9890,13 +10048,62 @@ const Q = (function() {
       return base.c;
     });
   }
+  function shinyShareLine(w) { return t('I caught a shiny {name} in NameEmAll!', { name: displayName(w) }); }
+  function shareShinyCard(w, at) {
+    var base = shareBase(t('✨ Shiny! ✨')), ctx = base.ctx, cx = SHARE_W / 2, cy = 590;
+    return shareLoadImg(shinyArt(w)).then(function(img) { return img || shareLoadImg(shinyUrl(w.s)); }).then(function(img) {
+      ctx.save(); ctx.translate(cx, cy);
+      for (var k = 0; k < 16; k++) {
+        ctx.rotate(Math.PI / 8);
+        var g = ctx.createLinearGradient(0, 0, 0, -500);
+        g.addColorStop(0, 'rgba(255,225,120,0.42)'); g.addColorStop(1, 'rgba(255,225,120,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-48, -500); ctx.lineTo(48, -500); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      if (img) { ctx.imageSmoothingEnabled = img.naturalWidth > 200; ctx.drawImage(img, cx - 290, cy - 290, 580, 580); }
+      [[170, 360, 44], [905, 330, 58], [130, 700, 30], [950, 720, 38], [270, 265, 24], [800, 860, 26]].forEach(function(p) {
+        var x = p[0], y = p[1], q = p[2], c = q * 0.16;
+        ctx.fillStyle = '#ffe98a'; ctx.beginPath();
+        ctx.moveTo(x, y - q); ctx.lineTo(x + c, y - c); ctx.lineTo(x + q, y); ctx.lineTo(x + c, y + c);
+        ctx.lineTo(x, y + q); ctx.lineTo(x - c, y + c); ctx.lineTo(x - q, y); ctx.lineTo(x - c, y - c); ctx.closePath(); ctx.fill();
+      });
+      shareLine(ctx, displayName(w), 990, 96, '800', '#ffd84a');
+      shareLine(ctx, shinyShareLine(w), 1062, 44, '700', '#e8e8f0');
+      shareLine(ctx, t('A 1 in {count} chance', { count: 1024 }) + ' · ' + new Date(at).toLocaleDateString(NEA_LOCALE, { month: 'short', day: 'numeric', year: 'numeric' }), 1125, 34, '600', '#9aa0ad');
+      shareLine(ctx, t('Can you find one?'), SHARE_H - 150, 44, '700', '#e8e8f0');
+      return base.c;
+    });
+  }
+  // The solo timer stops while a shiny is being shared mid-game (Duel and Co-Op keep going for the other players)
+  var achShareResume = null;
+  function shinyShareOpen(pid) {
+    var w = (dataSources['pokemon'] || items).filter(function(p) { return p.id === pid; })[0];
+    var rec = shinyLog.filter(function(r) { return r.id === pid; }).pop();
+    if (!w || !rec) return;
+    if (timerRunning && !paused && !givenUp && !duelActive && !coopActive) {
+      paused = true; stopTimer(); $input.disabled = true; setPauseBtn(true);
+      achShareResume = function() { if (!paused) return; paused = false; startTimer(); $input.disabled = false; setPauseBtn(false); $input.focus(); };
+    }
+    achSharePreview('shiny-' + pid, 'nameemall-shiny-' + pid + '.png', '✨ ' + displayName(w), shareShinyCard(w, rec.at), shinyShareLine(w));
+  }
+  function achShareClose() {
+    $('ach-share-overlay').classList.remove('active');
+    var f = achShareResume; achShareResume = null;
+    if (f) f();
+  }
   var achShareState = { blob: null, name: '', key: '' };
   function achShareOpen(id) {
+    // The shiny achievement shares the latest shiny itself
+    if (id === 'shiny' && shinyLog.length && dataSources['pokemon']) { shinyShareOpen(shinyLog[shinyLog.length - 1].id); return; }
     var list = achList(), a = id ? list.filter(function(x) { return x.id === id; })[0] : null;
     if (id && !a) return;
     var key = id || 'all';
-    achShareState = { blob: null, name: 'nameemall-achievement' + (id ? '-' + id : 's') + '.png', key: key };
-    $('ach-share-title').textContent = a ? '🏅 ' + achTitle(a) : t('🏅 Achievements');
+    achSharePreview(key, 'nameemall-achievement' + (id ? '-' + id : 's') + '.png', a ? '🏅 ' + achTitle(a) : t('🏅 Achievements'),
+      id ? shareAchievementCard(id) : shareAllAchievementsCard());
+  }
+  function achSharePreview(key, name, title, card, text) {
+    achShareState = { blob: null, name: name, key: key, text: text };
+    $('ach-share-title').textContent = title;
     var prev = $('ach-share-preview');
     if (prev.src && prev.src.indexOf('blob:') === 0) URL.revokeObjectURL(prev.src);
     prev.removeAttribute('src');
@@ -9904,7 +10111,7 @@ const Q = (function() {
     imgBtn.disabled = true;
     if (dl.dataset.label) { clearTimeout(dl._flash); dl.textContent = dl.dataset.label; }
     $('ach-share-overlay').classList.add('active');
-    Promise.resolve(id ? shareAchievementCard(id) : shareAllAchievementsCard()).then(function(canvas) {
+    Promise.resolve(card).then(function(canvas) {
       canvas.toBlob(function(blob) {
         if (!blob || achShareState.key !== key) return;
         achShareState.blob = blob;
@@ -9915,11 +10122,11 @@ const Q = (function() {
   }
   $('ach-share-image').addEventListener('click', function() {
     if (!achShareState.blob) return;
-    shareDeliver(achShareState.blob, achShareState.name, t('Can you beat my score?') + ' ' + SHARE_URL, this,
-      achShareState.key === 'all' ? 'achievements_image' : 'achievement_image');
+    shareDeliver(achShareState.blob, achShareState.name, (achShareState.text || t('Can you beat my score?')) + ' ' + SHARE_URL, this,
+      achShareState.text ? 'shiny_image' : achShareState.key === 'all' ? 'achievements_image' : 'achievement_image');
   });
-  $('ach-share-close').addEventListener('click', function() { $('ach-share-overlay').classList.remove('active'); });
-  $('ach-share-overlay').addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+  $('ach-share-close').addEventListener('click', achShareClose);
+  $('ach-share-overlay').addEventListener('click', function(e) { if (e.target === this) achShareClose(); });
   // Discord: copy the card first (where the browser allows it), then the invite opens #achievements
   $('ach-share-discord').addEventListener('click', function() {
     var a = this;
