@@ -821,6 +821,14 @@ body[class*="skin-fx-"] { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .skin-aurora i, body.skin-on .card.found, .skin-hero img, body.skin-on .title .accent, .skin-unlock .row img { animation: none !important; }
 }
+/* Phones and tablets: endless skin motion redraws the page 60 times a second and heats the device, so the title
+   and the scene hold still there. Paused, not removed: pieces, snow and clouds stay where they are.
+   One-time effects (reveals, a candle or bulb lighting up, the wormhole's reaction) still play. */
+@media (hover: none) and (pointer: coarse) {
+  body.skin-on .title .accent, body.skin-on header::after, body.skin-on .region-section.region-complete,
+  .skin-aurora > :not(.hole):not(.scan):not(.tree):not(.menorah), .skin-aurora .r1, .skin-aurora .r2,
+  .scene-hanukkah .menorah i.on:not(.flare) b, .scene-xmas .tree i.on:not(.flare), .scene-xmas .tree .star.on { animation-play-state: paused !important; }
+}
 
 @media (max-width: 600px) {
   .ach-overlay { padding: 0; align-items: flex-end; }
