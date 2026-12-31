@@ -2973,7 +2973,7 @@ const Q = (function() {
         clearInterval(countdownInterval);
         countdownInterval = null;
         if (el) el.textContent = '⏱ 00:00';
-        if (duelActive && !duelFinishMe) duelFinish();
+        if (duelActive && !duelFinishMe && !party) duelFinish();
         else if (coopActive && !coopFinishMe) coopFinish();
         return;
       }
@@ -4470,7 +4470,8 @@ const Q = (function() {
     if (c) try { c.send({ type: 'bye' }); } catch(e) {}
   });
 
-  // ── Rooms: hosting, joining and coming back, shared by Duel and Co-Op ──
+  // ── Direct rooms between two browsers: hosting, joining and coming back, shared by Duel and Co-Op ──
+  // Only used when our server cannot be reached (see partyFallback).
   // The host's peer id is the room id. A phone suspends the page while the host sends the link from another
   // app, which takes the room offline for a while, so guests keep trying and the host re-registers on return.
   var ROOM = {
@@ -4677,15 +4678,6 @@ const Q = (function() {
     })();
   }
 
-  function roomJoinByCode(mode) {
-    var code = $(mode + '-join-code').value.trim().toUpperCase();
-    if (code.length !== 6) { roomStatus(mode, 'Please enter a valid 6-character room code.'); return; }
-    if (ROOM[mode].peer) roomDrop(mode); // a corrected code replaces the attempt in progress
-    roomShow(mode, false, roomForm(mode));
-    roomJoin(mode, ROOM[mode].prefix + code);
-    roomStatus(mode, t('Joining room {code}…', { code: code }));
-  }
-
   // The join attempt ended without a connection: say why and offer the lobby again
   function roomJoinFailed(mode, reason, msg) {
     ROOM[mode].log.fail(reason);
@@ -4855,6 +4847,7 @@ const Q = (function() {
     duelDecisionShown = false;
     var _dec = $('duel-decided-overlay'); if (_dec) _dec.classList.remove('active');
     stopHeartbeat();
+    partyLeave();
     if (ROOM.duel.log) ROOM.duel.log.fail(ROOM.duel.log.why);
     clearPendingRoom();
     if (duelConn) { try { duelConn.close(); } catch(e){} duelConn = null; }
@@ -4894,7 +4887,8 @@ const Q = (function() {
 
     if (joinId) {
       wrap.innerHTML = '<div class="duel-lobby"><button class="multi-back" data-multi-back>← Multiplayer</button><h2>⚔️ Duel Mode</h2><p>Connecting to host…</p><div class="duel-status" id="duel-status">Establishing connection…</div></div>';
-      roomJoin('duel', joinId);
+      if (/^nea-/.test(joinId)) roomJoin('duel', joinId); // a direct room between two browsers (see partyFallback)
+      else partyEnter(joinId.toUpperCase(), 'duel');
     } else {
       wrap.innerHTML = '<div class="duel-lobby"><button class="multi-back" data-multi-back>← Multiplayer</button><h2>⚔️ Duel Mode</h2>' +
         '<p>Challenge a friend! One of you creates the duel, the other joins via link or room code.</p>' +
@@ -4965,15 +4959,15 @@ const Q = (function() {
         duelSettings.orderMode = btn.dataset.mode;
         this.querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b === btn); });
       });
-      $('duel-create-btn').addEventListener('click', function() { roomCreate('duel'); });
+      $('duel-create-btn').addEventListener('click', function() { partyCreate('duel'); });
 
       $('duel-join-code').addEventListener('input', function() {
         this.value = this.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6);
       });
       $('duel-join-code').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') roomJoinByCode('duel');
+        if (e.key === 'Enter') partyJoinByCode('duel');
       });
-      $('duel-join-btn').addEventListener('click', function() { roomJoinByCode('duel'); });
+      $('duel-join-btn').addEventListener('click', function() { partyJoinByCode('duel'); });
 
       $('ds-gen-selector-wrap').innerHTML = buildGenSelectorHTML('ds', duelSettings.gens);
       wireGenSelector('ds', duelSettings.gens);
@@ -5276,7 +5270,7 @@ const Q = (function() {
     if (btn) btn.disabled = true;
     var invite = $('duel-finish-invite');
     if (invite) invite.classList.remove('show');
-    if (duelFinishOpponent) duelEnd();
+    if (duelFinishOpponent && !party) duelEnd(); // on our server, the server ends the game
   }
 
   function duelEnd() {
@@ -5400,6 +5394,7 @@ const Q = (function() {
 
       for (var key in duelOwner) {
         var idx = parseInt(key);
+        if (msg.mine && msg.mine.indexOf(idx) < 0) { duelRevealCard(idx, duelOwner[key], false); continue; }
         duelRevealCard(idx, duelOwner[key], true);
         duelMyRevealed.add(idx);
       }
@@ -5407,6 +5402,7 @@ const Q = (function() {
       startTimer();
       if (msg.countdownRemaining > 0) startCountdown(msg.countdownRemaining);
       if (cycleFormsEnabled) startCycleForms();
+      if (party) { duelRoomReady(); return; }
       startHeartbeat();
       $input.focus();
       saveRoomSession('duel', duelRoomId, duelRole);
@@ -6563,7 +6559,7 @@ const Q = (function() {
     if (joinId) {
       wrap.innerHTML = '<div class="duel-lobby"><button class="multi-back" data-multi-back>← Multiplayer</button><h2>🤝 Co-Op Mode</h2><p>Connecting to host…</p><div class="duel-status" id="coop-status">Establishing connection…</div></div>';
       if (/^nea-c-/.test(joinId)) roomJoin('coop', joinId); // a two-player room (see partyFallback)
-      else partyEnter(joinId.toUpperCase());
+      else partyEnter(joinId.toUpperCase(), 'coop');
     } else {
       wrap.innerHTML = '<div class="duel-lobby"><button class="multi-back" data-multi-back>← Multiplayer</button><h2>🤝 Co-Op Mode</h2>' +
         '<p>' + t('Team up with up to {max} players and complete the Pokédex together.', { max: PARTY_MAX }) + '</p>' +
@@ -6634,15 +6630,15 @@ const Q = (function() {
         coopSettings.orderMode = btn.dataset.mode;
         this.querySelectorAll('button').forEach(function(b) { b.classList.toggle('active', b === btn); });
       });
-      $('coop-create-btn').addEventListener('click', partyCreate);
+      $('coop-create-btn').addEventListener('click', function() { partyCreate('coop'); });
 
       $('coop-join-code').addEventListener('input', function() {
         this.value = this.value.toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6);
       });
       $('coop-join-code').addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') partyJoinByCode();
+        if (e.key === 'Enter') partyJoinByCode('coop');
       });
-      $('coop-join-btn').addEventListener('click', partyJoinByCode);
+      $('coop-join-btn').addEventListener('click', function() { partyJoinByCode('coop'); });
 
       $('cs-gen-selector-wrap').innerHTML = buildGenSelectorHTML('cs', coopSettings.gens);
       wireGenSelector('cs', coopSettings.gens);
@@ -7026,7 +7022,7 @@ const Q = (function() {
     else fetch('pokemon.json').then(function(r) { return r.json(); }).then(render);
   }
 
-  // ── Co-Op with many players ──
+  // ── Rooms on our server: Co-Op with many players, and Duel ──
   // Everyone connects to a room on our server (api/src/coop.js), which keeps the players, what was found and
   // the clock. The board itself is the same as in the two-player version, which is still used when the server
   // cannot be reached.
@@ -7050,35 +7046,36 @@ const Q = (function() {
     return p && p.name || t('Player {n}', { n: id });
   }
 
-  function partyCreate() {
-    var btn = $('coop-create-btn');
+  function partyCreate(mode) {
+    var btn = $(mode + '-create-btn');
     btn.disabled = true;
     btn.textContent = 'Creating…';
     roomLoadData(function(d) {
-      if (currentTab !== 'coop' || party) return;
-      var st = coopSettings;
-      partyOpen(genRoomCode(), { total: filterByGens(d, st.gens).length, gens: Array.from(st.gens), orderMode: st.orderMode, shadows: st.shadows, timerMs: st.timerMs });
+      if (currentTab !== mode || party) return;
+      var st = ROOM[mode].settings;
+      partyOpen(genRoomCode(), { mode: mode === 'duel' ? mode : undefined, total: filterByGens(d, st.gens).length, gens: Array.from(st.gens), orderMode: st.orderMode, shadows: st.shadows, timerMs: st.timerMs }, mode);
     });
   }
-  function partyJoinByCode() {
-    var code = $('coop-join-code').value.trim().toUpperCase();
-    if (code.length !== 6) { roomStatus('coop', 'Please enter a valid 6-character room code.'); return; }
-    partyEnter(code);
+  function partyJoinByCode(mode) {
+    var code = $(mode + '-join-code').value.trim().toUpperCase();
+    if (code.length !== 6) { roomStatus(mode, 'Please enter a valid 6-character room code.'); return; }
+    partyEnter(code, mode);
   }
-  function partyEnter(code) {
-    if (!PARTY_CODE.test(code)) { partyFailed('not_found'); return; }
-    roomShow('coop', false, roomForm('coop'));
-    roomStatus('coop', t('Joining room {code}…', { code: code }));
-    partyOpen(code, null);
+  function partyEnter(code, mode) {
+    if (!PARTY_CODE.test(code)) { partyFailed('not_found', mode); return; }
+    roomShow(mode, false, roomForm(mode));
+    roomStatus(mode, t('Joining room {code}…', { code: code }));
+    partyOpen(code, null, mode);
   }
 
-  function partyOpen(code, create) {
-    if (ROOM.coop.peer) roomDrop('coop');
+  function partyOpen(code, create, mode) {
+    if (ROOM[mode].peer) roomDrop(mode);
     partyLeave();
-    party = { code: code, create: create, made: !!create, key: partyKey(), log: create ? null : roomJoinLog('coop'), tries: 0,
+    party = { mode: mode, code: code, create: create, made: !!create, key: partyKey(), log: create ? null : roomJoinLog(mode), tries: 0,
       players: new Map(), found: new Map(), feed: [], phase: '', game: 0, board: 0, inRoom: false };
-    coopRoomId = code;
-    coopRole = 'party';
+    ROOM[mode].roomId = code;
+    ROOM[mode].role = 'party';
+    if (mode === 'duel') ROOM.duel.log = party.log; // so closing the page counts as a failed join too
     partyConnect(party);
   }
   function partyConnect(p) {
@@ -7091,8 +7088,9 @@ const Q = (function() {
     var slow = setTimeout(function() { if (p.ws === ws && !p.live) partyDropped(p, ws); }, 10000);
     p.live = false;
     ws.onopen = function() {
-      ws.send(JSON.stringify({ t: 'hi', key: p.key, name: dailyGetPlayerName(), create: p.create || undefined }));
+      ws.send(JSON.stringify({ t: 'hi', mode: p.mode === 'duel' ? 'duel' : undefined, key: p.key, name: dailyGetPlayerName(), create: p.create || undefined }));
     };
+    p.pinged = Date.now();
     ws.onmessage = function(e) {
       if (party !== p || p.ws !== ws) return;
       p.heard = Date.now();
@@ -7110,16 +7108,17 @@ const Q = (function() {
     p.ws = null;
     p.live = false;
     if (!p.inRoom && ++p.tries >= 2) { partyFallback(); return; }
-    if (p.inRoom) { p.tries++; partyNote(); if (p.phase === 'lobby') roomStatus('coop', 'Lost connection to server. Reconnecting…'); }
+    if (p.inRoom) { p.tries++; partyNote(); if (p.phase === 'lobby') roomStatus(p.mode, 'Lost connection to server. Reconnecting…'); }
+    if (p.inRoom && p.mode === 'duel') setTimeout(function() { if (party === p && !p.live && duelActive && !disconnectWaiting) showDisconnectOverlay(); }, 1500);
     p.retry = setTimeout(function() { if (party === p) partyConnect(p); }, Math.min(8000, 500 * Math.pow(2, p.tries)));
   }
   // Our server cannot be reached: open or join a two-player room, directly between the browsers
   function partyFallback() {
-    var code = party.code, made = party.made;
+    var code = party.code, made = party.made, mode = party.mode;
     partyLeave(true);
-    track('coop_fallback', { action: made ? 'create' : 'join' });
-    if (made) roomCreate('coop');
-    else roomJoin('coop', ROOM.coop.prefix + code);
+    track(mode + '_fallback', { action: made ? 'create' : 'join' });
+    if (made) roomCreate(mode);
+    else roomJoin(mode, ROOM[mode].prefix + code);
   }
   function partySend(m) {
     if (party && party.live && party.ws.readyState === 1) party.ws.send(JSON.stringify(m));
@@ -7133,7 +7132,13 @@ const Q = (function() {
     if (quiet > PARTY_PING_MS + 8000) { partyDropped(p, p.ws); return; }
     if (quiet > PARTY_PING_MS - 1000) { try { p.ws.send('ping'); } catch(e) {} }
   }
-  setInterval(function() { if (party && party.live && !document.hidden) partyCheck(); }, 5000);
+  setInterval(function() {
+    var p = party;
+    if (!p || !p.live) return;
+    // A Duel stops when a player goes quiet, so keep pinging, also from a tab in the background
+    if (p.mode === 'duel' && Date.now() - p.pinged > 14000) { p.pinged = Date.now(); try { p.ws.send('ping'); } catch(e) {} }
+    if (!document.hidden) partyCheck();
+  }, 5000);
   ['visibilitychange', 'online'].forEach(function(ev) {
     (ev === 'online' ? window : document).addEventListener(ev, function() {
       if (!party || document.hidden) return;
@@ -7152,21 +7157,23 @@ const Q = (function() {
     if (bar) { bar.hidden = true; bar.innerHTML = ''; }
     if (!p) return;
     clearTimeout(p.retry);
-    if (p.log && !quiet) p.log.fail('left');
+    if (p.log && !quiet) p.log.fail(p.log.why);
     if (p.ws) { p.ws.onclose = p.ws.onmessage = null; try { p.ws.close(1000); } catch(e) {} }
   }
-  // Back to the Co-Op lobby, with the reason
-  function partyFailed(why) {
+  // Back to the lobby, with the reason
+  function partyFailed(why, mode) {
+    mode = mode || party && party.mode || 'coop';
     var max = party && party.max || PARTY_MAX;
     if (party && party.log) party.log.fail(why);
-    if (coopActive) stopTimer();
+    if (coopActive || duelActive) stopTimer();
     stopCountdown();
     paused = false;
     $('pause-overlay').classList.remove('active');
-    coopCleanup();
+    if (mode === 'duel') duelCleanup(); else coopCleanup();
     partyHideBoard();
-    coopShowLobby();
-    roomStatus('coop', why === 'full' ? t('This room is full ({max} players).', { max: max })
+    if (mode === 'duel') duelShowLobby(); else coopShowLobby();
+    roomStatus(mode, why === 'full' && mode === 'duel' ? t('This room already has a second player.')
+      : why === 'full' ? t('This room is full ({max} players).', { max: max })
       : why === 'locked' ? t('The host has locked this room.')
       : why === 'kicked' ? t('The host removed you from this room.')
       : why === 'replaced' ? t('You opened this room in another tab.')
@@ -7178,9 +7185,10 @@ const Q = (function() {
     var p = party, who = m.p && p.players.get(m.p);
     if (m.t === 'state') partyState(m);
     else if (m.t === 'err') {
-      if (m.e === 'taken' && p.create) { partyOpen(genRoomCode(), p.create); return; }
+      if (m.e === 'taken' && p.create) { partyOpen(genRoomCode(), p.create, p.mode); return; }
       partyFailed(m.e);
     }
+    else if (p.mode === 'duel') duelRoomMessage(m);
     else if (m.t === 'found') {
       m.i.forEach(function(i) { p.found.set(i, m.p); });
       if (who) who.n += m.i.length;
@@ -7216,7 +7224,9 @@ const Q = (function() {
     p.at = Date.now();
     p.players = new Map(m.players.map(function(x) { return [x.p, { name: x.name, n: x.n, on: x.on }]; }));
     p.found = new Map(m.found);
-    if (first) { if (p.made) track('room_create', { game_mode: 'coop' }); else p.log.success(); }
+    if (first && p.made) track('room_create', { game_mode: p.mode });
+    if (p.mode === 'duel') { duelRoomState(m); return; }
+    if (first && !p.made) p.log.success();
     setRoomUrl('coop', p.code);
     saveRoomSession('coop', p.code, 'party');
     partyNote();
@@ -7227,8 +7237,7 @@ const Q = (function() {
 
   // ── Waiting room ──
   function partyHideBoard() {
-    $('coop-settings-bar').style.display = 'none';
-    $('coop-sticky').style.display = 'none';
+    ['coop', 'duel'].forEach(function(m) { $(m + '-settings-bar').style.display = 'none'; $(m + '-sticky').style.display = 'none'; });
     $input.style.display = 'none';
     document.querySelector('.stats').style.display = 'none';
     $('grid-wrap').classList.remove('shadows-on');
@@ -7255,7 +7264,7 @@ const Q = (function() {
   }
   function partyCopyLink(btn) {
     var was = btn.textContent;
-    navigator.clipboard.writeText(location.origin + location.pathname + '?coop=' + party.code).then(function() {
+    navigator.clipboard.writeText(location.origin + location.pathname + '?' + party.mode + '=' + party.code).then(function() {
       btn.textContent = 'Copied!';
       setTimeout(function() { btn.textContent = was; }, 1500);
     });
@@ -7417,6 +7426,138 @@ const Q = (function() {
       neaConfirm(t('Remove {name} from the room?', { name: partyName(id) })).then(function(ok) { if (ok) partySend({ t: 'kick', p: id }); });
     }
   });
+
+  // ── Duel on our server ──
+  // The room (api/src/coop.js) starts the game when both players are here, stops the clock while one is away and
+  // decides who named a Pokémon first. The board and the rules are those of the direct version above, which is
+  // still used when the server cannot be reached: duelConn passes what it sends on to the room.
+  function duelRoomMessage(m) {
+    var p = party;
+    if (m.t === 'state') partyState(m);
+    else if (m.t === 'found') {
+      m.i.forEach(function(i) { p.found.set(i, m.p); });
+      if (p.board === p.game && duelActive) duelMerge({ owner: duelRoomOwners(m.i) }, true);
+    }
+    else if (m.t === 'pause') duelRoomClock(m.ms, m.on);
+    else if (m.t === 'finish') { if (p.fin.indexOf(m.p) < 0) p.fin.push(m.p); duelRoomVotes(); }
+    else if (m.t === 'end') { p.phase = 'end'; p.ms = m.ms; duelRoomEnd(); }
+  }
+  function duelRoomOwners(list) {
+    var owner = {};
+    list.forEach(function(i) { owner[i] = party.found.get(i) === 1 ? 'blue' : 'red'; });
+    return owner;
+  }
+  function duelRoomState(m) {
+    var p = party;
+    p.mine = m.mine || [];
+    p.fin = m.fin || [];
+    duelRole = p.you === 1 ? 'blue' : 'red';
+    if (p.you === 1) p.log = ROOM.duel.log = null; // the maker coming back is not a join
+    if (p.phase !== 'end') { setRoomUrl('duel', p.code); saveRoomSession('duel', p.code, 'party'); }
+    if (p.phase === 'lobby') { duelRoomWaiting(); return; }
+    if (p.log) p.log.success();
+    if (p.board === p.game) duelRoomSync();
+    else if (p.loading !== p.game) duelRoomBuild();
+  }
+  function duelRoomWaiting() {
+    var p = party, link = location.origin + location.pathname + '?duel=' + p.code;
+    if (!$('duel-room')) {
+      partyHideBoard();
+      $('grid-wrap').innerHTML = '<div class="duel-lobby" id="duel-room"><button class="multi-back" data-multi-back>← Multiplayer</button><h2>⚔️ Duel Mode</h2>' +
+        (p.you === 1 ? '<p class="share-hint">Share this code with your opponent:</p><div class="room-code-display" data-no-i18n>' + p.code + '</div>' +
+          '<p class="share-hint-sub">or share this link:</p>' +
+          '<div class="duel-link-box"><input type="text" value="' + qEsc(link) + '" readonly data-no-i18n><button class="btn" data-party-copy>Copy</button></div>' +
+          '<p class="share-hint-sub">Keep this page open until they join.</p>' : '') +
+        '<div class="duel-status" id="duel-status"></div></div>';
+    }
+    if (p.you === 1) roomStatus('duel', ROOM.duel.ready);
+    else {
+      p.log.why = 'host_away';
+      roomStatus('duel', t('Can\'t reach the host yet. Ask them to open the game page, and check the code: {code}. Still trying…', { code: p.code }));
+    }
+  }
+  function duelRoomBuild() {
+    var p = party, order = Array.from({ length: p.set.total }, function(_, i) { return i; });
+    if (p.set.orderMode === 'random') order = dailyShuffle(order, mulberry32(p.seed));
+    p.loading = p.game;
+    var owner = duelRoomOwners(Array.from(p.found.keys())), of = function(who) { return Object.keys(owner).filter(function(i) { return owner[i] === who; }).map(Number); };
+    duelRebuildFromSync({ displayOrder: order, settings: p.set, duelOwner: owner, duelBlue: of('blue'), duelRed: of('red'), mine: p.mine, elapsedMs: p.ms, countdownRemaining: 0 });
+  }
+  function duelRoomReady() {
+    var p = party;
+    if (items.length !== p.set.total) { partyFailed('data'); return; } // another version of the Pokémon list
+    p.board = p.game;
+    duelConn = {
+      send: function(msg) {
+        if (msg.type === 'reveal') partySend({ t: 'found', i: msg.indices });
+        else if (msg.type === 'finish') partySend({ t: 'finish' });
+        else if (msg.type === 'pause' || msg.type === 'resume') partySend({ t: 'pause', on: msg.type === 'pause' });
+      },
+      close: function() {}
+    };
+    duelRoomSync();
+  }
+  // Bring both sides up to date after joining, reconnecting, or when the other player came or went
+  function duelRoomSync() {
+    var p = party, unsent = [];
+    if (!duelActive) return;
+    duelMerge({ owner: duelRoomOwners(Array.from(p.found.keys())) }, true);
+    p.mine.forEach(function(i) {
+      if (!duelMyRevealed.has(i)) { duelMyRevealed.add(i); duelRevealCard(i, duelOwner[i], true); }
+    });
+    duelMyRevealed.forEach(function(i) { if (p.mine.indexOf(i) < 0) unsent.push(i); });
+    for (var k = 0; k < unsent.length; k += 50) partySend({ t: 'found', i: unsent.slice(k, k + 50) });
+    duelUpdateScore();
+    if (p.phase === 'end') { duelRoomEnd(); return; }
+    duelRoomVotes();
+    if (duelFinishMe && p.fin.indexOf(p.you) < 0) partySend({ t: 'finish' }); // pressed while offline
+    duelRoomClock(p.ms + (p.paused || !duelRoomBoth() ? 0 : Date.now() - p.at), p.paused);
+  }
+  function duelRoomBoth() {
+    var p = party, n = 0;
+    p.players.forEach(function(x) { if (x.on) n++; });
+    return p.live && n === 2;
+  }
+  // The server's clock. It stands still while someone is away or the game is paused.
+  function duelRoomClock(ms, isPaused) {
+    var p = party, both = duelRoomBoth(), wasAway = disconnectWaiting, typing = document.activeElement === $input;
+    p.paused = isPaused; p.ms = ms; p.at = Date.now();
+    if (!duelActive) return;
+    stopTimer();
+    elapsedMs = ms;
+    $timer.textContent = fmtTime(ms);
+    if (p.set.timerMs) startCountdown(Math.max(1, p.set.timerMs - ms));
+    if (!both) { $('pause-overlay').classList.remove('active'); showDisconnectOverlay(); return; }
+    if (wasAway) {
+      disconnectWaiting = false;
+      paused = false;
+      $('disconnect-overlay').classList.remove('active');
+      $input.disabled = false;
+    }
+    if (isPaused !== paused || isPaused) applyMultiPause('duel', isPaused); else startTimer();
+    if (!isPaused && !typing && !('ontouchstart' in window)) $input.focus();
+  }
+  // Who has pressed Finish
+  function duelRoomVotes() {
+    var p = party, mine = p.fin.indexOf(p.you) >= 0, theirs = p.fin.some(function(id) { return id !== p.you; });
+    if (!duelActive) return;
+    duelFinishOpponent = theirs;
+    if (mine) {
+      duelFinishMe = true;
+      $('duel-finish-status').textContent = 'Waiting for opponent…';
+      $('duel-finish-btn').disabled = true;
+    }
+    $('duel-finish-invite').classList.toggle('show', theirs && !duelFinishMe);
+  }
+  function duelRoomEnd() {
+    var p = party;
+    if (!duelActive || p.board !== p.game) return; // still loading: duelRoomSync ends it
+    stopTimer();
+    elapsedMs = p.ms;
+    duelEnd();
+    $timer.textContent = fmtTime(p.ms);
+    partyLeave(true);
+  }
 
   // ── Tab switching ──
 
@@ -7955,6 +8096,8 @@ const Q = (function() {
   });
 
   $('disconnect-quit-btn').addEventListener('click', function() {
+    items = []; // the dead board must not stop switchTab from opening the lobby
+    paused = false;
     if (currentTab === 'duel') {
       duelActive = false;
       duelCleanup();
@@ -10620,8 +10763,9 @@ const Q = (function() {
     var roomId = session.roomId;
     var role = session.role;
     if (role === 'party') { // a room on our server: simply enter it again
-      setRoomUrl('coop', roomId);
-      if (currentTab === 'coop') coopShowLobby(); else switchTab('coop');
+      setRoomUrl(mode, roomId);
+      if (currentTab !== mode) switchTab(mode);
+      else if (mode === 'duel') duelShowLobby(); else coopShowLobby();
       return;
     }
     var isHost = (role === 'blue' || role === 'host');
