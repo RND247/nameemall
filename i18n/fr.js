@@ -171,7 +171,7 @@ window.NEA_UI = {
   'Unranked': 'Non classé',
   '{label} #{num}': '{label} n°{num}',
   'Challenge finished': 'Défi terminé',
-  '📊 View Result': '📊 Voir le résultat',
+  '📊 See Results': '📊 Voir le résultat',
   '← Back to Daily': '← Retour au défi du jour',
   'Daily Complete!': 'Défi du jour réussi !',
   'Daily Result': 'Résultat du défi',

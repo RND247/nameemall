@@ -89,6 +89,20 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans
 body.run-ended[data-tab="pokemon"] #input-box { display: none !important; }
 body.run-ended[data-tab="pokemon"] #btn-new-run { display: inline-flex; align-items: center; gap: 6px; font-size: 1rem; padding: 9px 22px; background: var(--accent); border-color: var(--accent); color: #fff; }
 body.creator.run-ended[data-tab="pokemon"] #btn-new-run { font-size: 1.6rem; padding: 14px 32px; border-radius: 14px; }
+/* See Results: sits where the name box was once a game is over. It moves until it's clicked the first time */
+#btn-see-results { display: none; }
+body:is(.results-waiting, .daily-done[data-tab="daily"]) #input-box, body.results-waiting #btn-new-run { display: none !important; }
+body:is(.results-waiting, .daily-done[data-tab="daily"]) #btn-see-results { display: inline-flex; align-items: center; gap: 6px; font-size: 1rem; padding: 9px 22px; background: var(--accent); border-color: var(--accent); color: #fff; }
+body.creator:is(.results-waiting, .daily-done[data-tab="daily"]) #btn-see-results { font-size: 1.6rem; padding: 14px 32px; border-radius: 14px; }
+body.results-waiting #btn-see-results { animation: see-results 2.2s ease-in-out infinite; }
+@keyframes see-results {
+  0%, 50%, 100% { transform: none; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  8% { transform: translateY(-4px) scale(1.06); }
+  16% { transform: translateY(0) scale(1.03) rotate(-2deg); }
+  24% { transform: translateY(-3px) scale(1.05) rotate(2deg); }
+  32% { transform: none; box-shadow: 0 0 0 12px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { body.results-waiting #btn-see-results { animation: none; } }
 .toast.toast-resume { border-color: var(--green); }
 /* ── Achievements ── */
 .tab-btn { position: relative; }
@@ -383,6 +397,9 @@ body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz]:is(.unrevealed, .missed)
 body.skin-fx-puzzle.light[data-tab] #grid-wrap .card[data-pz]:is(.unrevealed, .missed) { --rim: linear-gradient(135deg, rgba(110,80,40,.6), rgba(150,120,80,.35) 60%, #fffaf0); }
 body.skin-fx-puzzle .card[data-pz]:is(.unrevealed, .missed)::before { background: var(--rim), var(--bg); }
 body.skin-fx-puzzle .card[data-pz]:is(.unrevealed, .missed)::after { background: linear-gradient(var(--pz-slot) 0 0), var(--pz, var(--bg)); }
+/* Missed: the slot turns red */
+body.skin-fx-puzzle[data-tab] #grid-wrap .card[data-pz].missed { --rim: linear-gradient(#e94560 0 0); }
+body.skin-fx-puzzle .card[data-pz].missed::after { background: linear-gradient(color-mix(in srgb, #e94560 35%, var(--bg)) 0 0); }
 body.skin-fx-puzzle .card.unrevealed .poke-placeholder { color: #a99bd6 !important; opacity: .5 !important; text-shadow: none; }
 body.skin-fx-puzzle.light .card.unrevealed .poke-placeholder { color: #8a6d42 !important; opacity: .55 !important; }
 body.skin-fx-puzzle:not(.light) .card.unrevealed .poke-sprite { filter: brightness(0) invert(1); }
@@ -1241,7 +1258,7 @@ body[data-tab="pokemon"] .letters-on.shadows-on .card.unrevealed .poke-letter { 
 
 /* Difficulty picker (Full Pokédex) */
 body.diff-picking #btn-give-up, body.diff-picking #btn-reset, body.diff-picking #btn-pause, body.diff-picking #hint-wrap,
-body.diff-picking #quiz-wrap, body.diff-picking #btn-diff, body.diff-picking #btn-new-run, body.diff-picking .btn-sep,
+body.diff-picking #quiz-wrap, body.diff-picking #btn-diff, body.diff-picking #btn-new-run, body.diff-picking #btn-see-results, body.diff-picking .btn-sep,
 body.diff-picking #howto { display: none !important; }
 .diff-picker { max-width: 680px; }
 .multi-cards.diff-cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
@@ -1270,9 +1287,11 @@ body.diff-picking #howto { display: none !important; }
 .card.found[data-pid] { cursor: pointer; }
 
 .card.missed .poke-placeholder { display: none; }
-.card.missed .poke-sprite { filter: grayscale(1) opacity(0.5); opacity: 1; position: static; }
-.card.missed .poke-name { font-size: 0.48rem; color: var(--accent); opacity: 0.7; margin-top: 2px; font-weight: 600; }
-.card.missed .poke-gen { font-size: 0.38rem; color: var(--accent); opacity: 0.4; }
+/* Missed Pokémon: full color on a red card, so they stand out from the ones you named */
+.card.missed[data-pid] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--bg-card)) !important; box-shadow: 0 0 8px rgba(233,69,96,0.5); }
+.card.missed .poke-sprite { filter: none; opacity: 1; position: static; }
+.card.missed .poke-name { font-size: 0.48rem; color: var(--text); margin-top: 2px; font-weight: 700; }
+.card.missed .poke-gen { font-size: 0.38rem; color: var(--text-dim); }
 .card.missed[data-pid] { cursor: pointer; }
 
 .form-toggle { position: absolute; bottom: 2px; right: 2px; background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.3); color: var(--text-pinyin); font-size: 0.42rem; font-weight: 800; padding: 1px 4px; border-radius: 3px; cursor: pointer; line-height: 1.2; z-index: 5; pointer-events: auto; transition: background 0.15s; }
@@ -1798,8 +1817,12 @@ body.light .event-bar.xmas .event-bar-go .go { color: #b0202c; }
 .daily-board .card .poke-sprite { width: 72%; height: auto; max-width: 84px; aspect-ratio: 1; }
 .daily-board .card.found .poke-name, .daily-board .card.missed .poke-name { font-size: clamp(0.5rem, 1.6vw, 0.72rem); text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .daily-board .card.found .poke-gen, .daily-board .card.missed .poke-gen { font-size: clamp(0.42rem, 1.2vw, 0.55rem); }
+.daily-board .card .poke-sprite { min-height: 0; flex-shrink: 1; } /* on phones the picture gives way, not the name */
+.daily-board .card :is(.poke-name, .poke-gen) { flex-shrink: 0; line-height: 1.2; }
+.daily-board .card.missed { animation: pop 0.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .daily-board .card.missed { animation: none; } }
 .daily-board .card.last-revealed { border-width: 2px !important; box-shadow: 0 0 10px 2px rgba(250,204,21,0.5); }
-@media (max-width: 480px) { .daily-board .region-grid { gap: 5px; } .daily-board .card { border-radius: 8px; padding: 2px; } }
+@media (max-width: 480px) { .daily-board .region-grid { gap: 5px; } .daily-board .card { border-radius: 8px; padding: 2px 0; } .daily-board .card .poke-name { letter-spacing: -0.03em; } }
 /* Daily silhouettes: hide pokedex number on unrevealed cards so it's a pure visual challenge */
 .daily-board .card.unrevealed .rank { display: none; }
 .daily-badge { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.78rem; color: var(--text-dim); }
@@ -2066,6 +2089,7 @@ body.light .event-bar.xmas .event-bar-go .go { color: #b0202c; }
   </div>
   <div class="input-row">
     <button type="button" class="btn new-run-btn" id="btn-new-run">▶ Start a new run</button>
+    <button type="button" class="btn" id="btn-see-results">📊 See Results</button>
     <input type="text" id="input-box" dir="auto" placeholder="Type a Pokémon name…" autocomplete="off" autofocus spellcheck="false" />
     <div class="combo-meter idle" id="combo-meter" aria-hidden="true">
       <div class="cm-row"><span class="cm-fire">🔥</span><span class="cm-label" id="cm-label">Combo</span><span class="cm-n" id="cm-n">0</span></div>
@@ -2181,7 +2205,6 @@ body.light .event-bar.xmas .event-bar-go .go { color: #b0202c; }
       <span id="db-streak-wrap" style="display:none;">· <span class="db-streak"><span id="db-streak">0</span>🔥</span></span>
     </div>
     <div class="daily-done-bar" id="daily-done-bar" style="display:none;">
-      <button class="btn" id="daily-view-result-btn">📊 View Result</button>
       <button class="btn" id="daily-back-btn">← Back to Daily</button>
     </div>
   </div>
@@ -2918,6 +2941,33 @@ const Q = (function() {
     return null;
   }
 
+  // True when q is also the start of a longer name anywhere in the Pokédex (Mew -> Mewtwo)
+  function startsLongerName(q) {
+    return (dataSources['pokemon'] || []).some(function(p) {
+      return pokemonKeys(p).some(function(k) { k = normalizeAnswer(k); return k.length > q.length && k.startsWith(q); });
+    });
+  }
+
+  // Daily: a real Pokémon that isn't on today's board. The saved Pokédex generations don't matter here.
+  // If a longer name starts the same way, wait for a pause and keep the text so it can still be finished.
+  // That check uses the whole Pokédex, so the wait never hints at what is on the board.
+  var dailyMissTimer = null;
+  function dailyCheckMiss(q) {
+    var p = findInFullData(q);
+    if (!p) return;
+    if (!startsLongerName(q)) {
+      toastOutsideGen(p);
+      flashInputDupe();
+      $input.value = '';
+      return;
+    }
+    dailyMissTimer = setTimeout(function() {
+      if (currentTab !== 'daily' || !dailyState.active || paused || normalizeAnswer($input.value) !== q) return;
+      toastOutsideGen(p);
+      flashInputDupe();
+    }, 800);
+  }
+
   function isOutsideSelectedGens(q) {
     if (currentTab === 'pokemon' && themeIdSet) {
       if (hasAnyExtension(q)) return null;
@@ -2935,7 +2985,7 @@ const Q = (function() {
   function toastOutsideGen(p) {
     var el = document.createElement('div');
     el.className = 'toast toast-dupe';
-    el.innerHTML = '<img src="' + p.s + '" alt=""> ' + (currentTab === 'pokemon' && themeIdSet
+    el.innerHTML = '<img src="' + p.s + '" alt=""> ' + (currentTab === 'daily' || (currentTab === 'pokemon' && themeIdSet)
       ? t('{name} is not in this quiz', { name: displayName(p) })
       : t('{name} is not in the selected generations', { name: displayName(p) }));
     $toasts.appendChild(el);
@@ -2999,10 +3049,42 @@ const Q = (function() {
 
   // ── Highscore ──
 
-  function hsKey() { return 'langquiz_hs_' + currentTab; }
+  // Each quiz keeps its own best: the full Pokédex, every themed quiz and every choice of generations
+  function hsKey() {
+    var key = 'langquiz_hs_' + currentTab;
+    if (currentTab !== 'pokemon') return key;
+    if (themeInfo) return key + '_t_' + themeInfo.slug;
+    var gens = gensSlot(selectedGens);
+    return key + (gens === '1-2-3-4-5-6-7-8-9' ? '_full' : '_g' + gens);
+  }
 
   function loadHighscore() {
-    try { return JSON.parse(localStorage.getItem(hsKey())) || {}; } catch(e) { return {}; }
+    var key = hsKey();
+    try {
+      var hs = JSON.parse(localStorage.getItem(key));
+      if (hs) return hs;
+      if (key !== 'langquiz_hs_pokemon_full') return {};
+      hs = oldFullHighscore();
+      localStorage.setItem(key, JSON.stringify(hs));
+      return hs;
+    } catch(e) { return {}; }
+  }
+
+  // Up to v1.29.2 all Pokédex quizzes shared one best. Keep it for the full Pokédex,
+  // except the parts that came from a smaller quiz.
+  function oldFullHighscore() {
+    var old = JSON.parse(localStorage.getItem('langquiz_hs_pokemon')) || {}, hs = {};
+    var runs = loadHistory('pokemon').filter(function(r) { return !r.hint; });
+    var full = runs.filter(function(r) { return r.total === items.length; });
+    var small = runs.filter(function(r) { return r.total !== items.length; });
+    var counts = full.map(function(r) { return r.count; });
+    if (old.bestCount && !small.some(function(r) { return r.count === old.bestCount; })) counts.push(old.bestCount);
+    if (counts.length) hs.bestCount = Math.max.apply(null, counts);
+    var times = full.filter(function(r) { return r.count === r.total; }).map(function(r) { return r.time; });
+    // A record time only counts if the full Pokédex was ever finished
+    if (old.bestTime && old.bestCount === items.length && !small.some(function(r) { return r.time === old.bestTime; })) times.push(old.bestTime);
+    if (times.length) hs.bestTime = Math.min.apply(null, times);
+    return hs;
   }
 
   function saveHighscore(count, time) {
@@ -3642,6 +3724,7 @@ const Q = (function() {
   function syncRunEnded() {
     var ended = currentTab === 'pokemon' && items.length > 0 && (givenUp || foundSet.size === items.length);
     document.body.classList.toggle('run-ended', ended);
+    syncResultsWaiting();
   }
   function updateUI() {
     syncRunEnded();
@@ -3659,7 +3742,7 @@ const Q = (function() {
 
   function flashInput() { $input.classList.add('flash-green'); setTimeout(() => $input.classList.remove('flash-green'), 300); }
 
-  function showModal(won) {
+  function showModal(won, hold) {
     const count = foundSet.size;
     track('game_end', {
       game_mode: currentTab, order_mode: orderMode,
@@ -3681,16 +3764,16 @@ const Q = (function() {
     var withHints = currentTab === 'pokemon' && hintsUsed;
     $('modal-hint').hidden = !withHints;
     $('modal-hint').textContent = withHints ? hintListText() : '';
-    saveToHistory(count, items.length, elapsedMs, withHints);
-    // Games played with hints are kept in history but don't set best scores or records
+    // Games played with hints are kept in history but don't set best scores or records.
+    // The best is read first: moving over the old shared best looks at the games before this one
     const hs = withHints ? loadHighscore() : saveHighscore(count, elapsedMs);
+    saveToHistory(count, items.length, elapsedMs, withHints);
     const hsParts = [];
     if (hs.bestCount) hsParts.push(t('Best: {count}/{total}', { count: hs.bestCount, total: items.length }));
     if (hs.bestTime) hsParts.push(t('Record: {time}', { time: fmtTime(hs.bestTime) }));
     $('modal-best').textContent = hsParts.join(' · ');
     displayHighscore();
     $('modal-image-btn').hidden = currentTab !== 'pokemon';
-    kofiNudge('modal-kofi', currentTab === 'pokemon' && count > 0, won && items.length >= 100);
     var chatLine = '';
     if (currentTab === 'pokemon' && chatEnabled() && chat.claims.size) {
       var chatN = 0; chat.claims.forEach(function(i) { if (foundSet.has(i)) chatN++; });
@@ -3701,7 +3784,11 @@ const Q = (function() {
     $('modal-chat').hidden = !chatLine;
     $('modal-chat').textContent = chatLine;
     if (currentTab === 'pokemon') sharePrepare(sharePokedexKey(), sharePokedexCard);
-    $overlay.classList.add('active');
+    var open = function() {
+      kofiNudge('modal-kofi', currentTab === 'pokemon' && count > 0, won && items.length >= 100);
+      $overlay.classList.add('active');
+    };
+    if (hold) holdResults(open); else open();
   }
 
   // ── Pokemon popup ──
@@ -3870,7 +3957,16 @@ const Q = (function() {
 
   // ── Actions ──
 
-  function giveUp(confirmed) {
+  // After giving up, the board stays in view so you can see what you missed. The results are ready behind
+  // the See Results button. They belong to one game: every new game or tab gets a new foundSet.
+  var waitingResults = null;
+  function holdResults(open) { waitingResults = { run: foundSet, open: open }; syncResultsWaiting(); }
+  function syncResultsWaiting() {
+    if (waitingResults && waitingResults.run !== foundSet) waitingResults = null;
+    document.body.classList.toggle('results-waiting', !!waitingResults);
+  }
+
+  function giveUp(confirmed, showNow) {
     if (currentTab === 'daily') {
       if (!dailyState.active) return;
       if (confirmed !== true) {
@@ -3896,7 +3992,7 @@ const Q = (function() {
     for (let i = 0; i < items.length; i++) { if (!foundSet.has(i)) revealCard(i, true); }
     save();
     syncRunEnded();
-    showModal(false);
+    showModal(false, !showNow);
   }
 
   function reset(confirmed) {
@@ -5889,6 +5985,7 @@ const Q = (function() {
   }
 
   function dailySetDoneBar(show) {
+    document.body.classList.toggle('daily-done', show);
     $('daily-done-bar').style.display = show ? '' : 'none';
     $('btn-give-up').style.display = show ? 'none' : '';
     $('btn-pause').style.display = show ? 'none' : '';
@@ -6416,11 +6513,16 @@ const Q = (function() {
     // Keep the finished board on screen so players can study what they missed
     dailyUpdateStreakBadge();
     dailySetDoneBar(true);
-    dailyShowResult(result, !!won);
-    kofiNudge('daily-kofi', true);
+    var gaveUp = reason === 'gave_up';
+    dailyShowResult(result, !!won, gaveUp);
+    if (gaveUp) holdResults(function() {
+      kofiNudge('daily-kofi', true);
+      $('daily-result-overlay').classList.add('active');
+    });
+    else kofiNudge('daily-kofi', true);
   }
 
-  function dailyShowResult(result, justWon) {
+  function dailyShowResult(result, justWon, hold) {
     var todayStr = dailyState.dateStr;
     var cfg = dailyModeCfg(result.mode || dailyState.mode);
     var dailyNum = result.dailyNum || dailyState.dailyNum;
@@ -6451,7 +6553,7 @@ const Q = (function() {
     kofiNudge('daily-kofi', false); // re-opened results never show it; dailyComplete does
 
     dailyStartCountdown('daily-result-countdown');
-    $('daily-result-overlay').classList.add('active');
+    if (!hold) $('daily-result-overlay').classList.add('active');
     dailyLoadGlobal(result);
     sharePrepare(shareDailyKey(result), function() { return shareDailyCard(result); });
   }
@@ -7686,7 +7788,7 @@ const Q = (function() {
       neaConfirm(t('Change level? Your current game will end as given up.')).then(function(ok) {
         if (!ok) return;
         track('difficulty_change_open', { difficulty: difficulty, found: foundSet.size, gave_up: true });
-        giveUp(true);
+        giveUp(true, true);
         showDiffPicker();
       });
       return;
@@ -7744,6 +7846,7 @@ const Q = (function() {
     $input.disabled = false;
     document.querySelector('.stats').style.display = '';
     currentTab = tab;
+    waitingResults = null; syncResultsWaiting();
     document.body.dataset.tab = tab;
     track('tab_view', { tab: tab });
     eventBarRender();
@@ -7961,6 +8064,7 @@ const Q = (function() {
     imeHandled = true;
     var nq = normalizeAnswer(this.value);
     clearTimeout(deferTimer);
+    clearTimeout(dailyMissTimer);
     if (ambiguousKeys.has(nq) && deferredQuery !== nq) {
       var self = this;
       deferTimer = setTimeout(function() { deferredQuery = nq; self.dispatchEvent(new Event('input')); }, 800);
@@ -7994,6 +8098,8 @@ const Q = (function() {
           flashInputDupe();
           this.value = '';
         }
+      } else if (currentTab === 'daily') {
+        dailyCheckMiss(q);
       } else {
         var outsidePoke = isOutsideSelectedGens(q);
         if (outsidePoke) {
@@ -8124,7 +8230,14 @@ const Q = (function() {
   $('daily-result-close').addEventListener('click', dailyCloseResult);
   $('daily-result-lobby').addEventListener('click', dailyExitToLobby);
   $('daily-back-btn').addEventListener('click', dailyExitToLobby);
-  $('daily-view-result-btn').addEventListener('click', function() { dailyShowResult(dailyCurrentResult(), false); });
+  $('btn-see-results').addEventListener('click', function() {
+    var w = waitingResults;
+    waitingResults = null;
+    syncRunEnded();
+    track('see_results', { game_mode: currentTab, first_open: w ? 1 : 0 });
+    if (w) w.open();
+    else if (currentTab === 'daily') dailyShowResult(dailyCurrentResult(), false);
+  });
   $('daily-name-input').addEventListener('change', function() { dailySetPlayerName(this.value); this.value = dailyGetPlayerName(); });
   $('daily-challenge-btn').addEventListener('click', function() {
     var name = dailyCleanName($('daily-name-input').value);

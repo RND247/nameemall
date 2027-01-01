@@ -171,7 +171,7 @@ window.NEA_UI = {
   "Unranked": "לא מדורג",
   "{label} #{num}": "{label} #{num}",
   "Challenge finished": "האתגר הסתיים",
-  "📊 View Result": "📊 צפייה בתוצאה",
+  "📊 See Results": "📊 צפייה בתוצאה",
   "← Back to Daily": "→ חזרה ליומי",
   "Daily Complete!": "היומי הושלם!",
   "Daily Result": "תוצאת היומי",

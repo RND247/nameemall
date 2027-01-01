@@ -171,7 +171,7 @@ window.NEA_UI = {
   'Unranked': '不計紀錄',
   '{label} #{num}': '{label} #{num}',
   'Challenge finished': '挑戰結束',
-  '📊 View Result': '📊 查看結果',
+  '📊 See Results': '📊 查看結果',
   '← Back to Daily': '← 回到每日挑戰',
   'Daily Complete!': '每日挑戰完成！',
   'Daily Result': '每日挑戰結果',

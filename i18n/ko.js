@@ -171,7 +171,7 @@ window.NEA_UI = {
   'Unranked': '기록 안 됨',
   '{label} #{num}': '{label} #{num}',
   'Challenge finished': '챌린지 종료',
-  '📊 View Result': '📊 결과 보기',
+  '📊 See Results': '📊 결과 보기',
   '← Back to Daily': '← 데일리로 돌아가기',
   'Daily Complete!': '데일리 완료!',
   'Daily Result': '데일리 결과',

@@ -193,7 +193,7 @@ window.NEA_UI = {
   'Unranked': '記録なし',
   '{label} #{num}': '{label} #{num}',
   'Challenge finished': 'チャレンジ終了',
-  '📊 View Result': '📊 結果を見る',
+  '📊 See Results': '📊 結果を見る',
   '← Back to Daily': '← デイリーに戻る',
   'Daily Complete!': 'デイリー達成！',
   'Daily Result': 'デイリーの結果',
